@@ -89,21 +89,55 @@ main{padding:12px 14px 120px}
 const sb=supabase.createClient('https://rikmvgnyvhjyqouyhsfp.supabase.co','sb_publishable_8t633Qr9xTOLRPpD2qreNw_T4rrrY2X');
 let data=[], cur=null, mode='debt';
 const FREE=15;
-let premium=false,queue=[],me=null,syncing=false;
+let premium=false,queue=[],me=null,syncing=false,vaultKey=null,saveChain=Promise.resolve(),unlockUser=null;
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('fr-FR').replace(/\u202f/g,' ')+' F';
 const K=s=>s+':'+(me?me.id:'');
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K(k)));return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch(e){}};
-const saveAll=()=>{jset('cache',data);jset('queue',queue)};
+const VAULT_ITERATIONS=310000;
+const b64=b=>{const a=new Uint8Array(b);let v='';for(let i=0;i<a.length;i++)v+=String.fromCharCode(a[i]);return btoa(v)};
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveVaultKey(pin,salt){
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:VAULT_ITERATIONS,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptVault(pin,payload){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveVaultKey(pin,salt),plain=new TextEncoder().encode(JSON.stringify(payload));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+  const record={v:1,iterations:VAULT_ITERATIONS,salt:b64(salt),iv:b64(iv),cipher:b64(cipher)};
+  // Vérifier le coffre avant de supprimer les anciennes données.
+  await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+  localStorage.setItem('vault:'+me.id,JSON.stringify(record));
+  vaultKey=key;
+}
+async function decryptVault(pin,record){
+  if(!record||record.v!==1)throw new Error('Coffre local non reconnu.');
+  const salt=un64(record.salt),iv=un64(record.iv),key=await deriveVaultKey(pin,salt);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,un64(record.cipher));
+  vaultKey=key;return JSON.parse(new TextDecoder().decode(plain));
+}
+const saveAll=()=>{
+  if(!me||!vaultKey)return Promise.reject(new Error('Coffre verrouillé.'));
+  const snapshot=JSON.stringify({data,queue,premium});
+  saveChain=saveChain.catch(()=>{}).then(async()=>{
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},vaultKey,new TextEncoder().encode(snapshot));
+    const old=JSON.parse(localStorage.getItem('vault:'+me.id)||'{}');
+    const record={v:1,iterations:VAULT_ITERATIONS,salt:old.salt,iv:b64(iv),cipher:b64(cipher)};
+    localStorage.setItem('vault:'+me.id,JSON.stringify(record));
+  });
+  return saveChain;
+};
 const planTxt=()=>(premium?'Premium à vie':'Gratuit · '+data.length+'/'+FREE+' clients')+(navigator.onLine?'':' · hors ligne');
 async function load(){
   let c,o,p;
   try{[c,o,p]=await Promise.all([sb.from('clients').select('id,name').order('created_at'),sb.from('operations').select('id,client_id,type,amount,note,method,created_at').order('created_at'),sb.from('profiles').select('premium').maybeSingle()])}catch(e){}
-  if(!c||!o||c.error||o.error){data=jget('cache',[]);premium=jget('prem',false);render();return}
-  premium=!!(p&&p.data&&p.data.premium);jset('prem',premium);
+  if(!c||!o||c.error||o.error){render();return}
+  premium=!!(p&&p.data&&p.data.premium);
   data=c.data.map(x=>({id:x.id,name:x.name,ops:o.data.filter(y=>y.client_id===x.id).map(y=>({id:y.id,t:y.type,a:y.amount,n:y.note||'',m:y.method||'',d:Date.parse(y.created_at)}))}));
-  saveAll();render();
+  await saveAll();render();
 }
 async function sync(){
   if(syncing||!queue.length||!navigator.onLine)return;
@@ -114,7 +148,7 @@ async function sync(){
       if(q.k==='c'){
         const r=await sb.from('clients').insert({name:q.name,created_at:new Date(q.d).toISOString()}).select('id').single();
         if(r.error){
-          if(/LIMIT_15/.test(r.error.message||'')){note='Limite de '+FREE+' clients atteinte : les clients ajoutés hors ligne en trop n’ont pas été enregistrés. Passez en Premium.';queue=queue.filter(x=>x.id!==q.id&&x.cid!==q.id);continue}
+          if(/LIMIT_15/.test(r.error.message||'')){note='Limite de '+FREE+' clients atteinte : les clients ajoutés hors ligne en trop n’ont pas été enregistrés. Passez en Premium.';queue=queue.filter(x=>x.id!==q.id&&x.cid!==q.id);await saveAll();continue}
           throw r.error;
         }
         queue.forEach(x=>{if(x.cid===q.id)x.cid=r.data.id});
@@ -124,7 +158,7 @@ async function sync(){
         const r=await sb.from('operations').insert({client_id:q.cid,type:q.t,amount:q.a,note:q.n||null,method:q.m||null,created_at:new Date(q.d).toISOString()});
         if(r.error)throw r.error;
       }
-      queue.shift();saveAll();
+      queue.shift();await saveAll();
     }
   }catch(e){}
   syncing=false;
@@ -159,7 +193,7 @@ function render(){
       `<div class="row"><button class="btn x" id="del">Supprimer ce client</button></div>`;
     $('adddebt').onclick=()=>openSheet('debt',p.name);
     $('addpay').onclick=()=>openSheet('pay',p.name);
-    $('del').onclick=async()=>{if(!navigator.onLine||queue.length){alert('Suppression possible seulement avec internet, une fois les données synchronisées.');return}if(confirm('Supprimer '+p.name+' et tout son historique ?')){const r=await sb.from('clients').delete().eq('id',p.id);if(r.error){alert('Suppression impossible.');return}data=data.filter(x=>x.id!==p.id);cur=null;saveAll();render()}};
+    $('del').onclick=async()=>{if(!navigator.onLine||queue.length){alert('Suppression possible seulement avec internet, une fois les données synchronisées.');return}if(confirm('Supprimer '+p.name+' et tout son historique ?')){const r=await sb.from('clients').delete().eq('id',p.id);if(r.error){alert('Suppression impossible.');return}data=data.filter(x=>x.id!==p.id);cur=null;await saveAll();render()}};
   }
 }
 function openSheet(t,name){
@@ -175,7 +209,7 @@ $('cancel').onclick=close;
 $('ov').onclick=e=>{if(e.target===$('ov'))close()};
 $('back').onclick=()=>{cur=null;render()};
 $('main').onclick=e=>{const c=e.target.closest('.card');if(c){cur=c.dataset.id;render();scrollTo(0,0)}};
-$('save').onclick=()=>{
+$('save').onclick=async()=>{
   const name=$('fn').value.trim(),a=parseInt($('fa').value,10),n=$('fo').value.trim();
   if(!name){$('err').textContent='Entrez un nom.';return}
   if(!a||a<=0){$('err').textContent='Entrez un montant supérieur à 0.';return}
@@ -187,7 +221,7 @@ $('save').onclick=()=>{
   if(!p){p={id:'t'+uid(),name,ops:[]};data.push(p);queue.push({k:'c',id:p.id,name,d})}
   p.ops.push({id:'t'+uid(),t:mode,a,n,m,d});
   queue.push({k:'o',cid:p.id,t:mode,a,n,m,d:d+1});
-  saveAll();close();render();refresh();
+  await saveAll();close();render();refresh();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();close2()}});
 
@@ -226,53 +260,88 @@ $('set').onclick=()=>{
   sheet2(`<h2>Paramètres</h2><label for="st">Thème</label><select id="st"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><div class="err" id="se"></div><div class="row"><button class="btn x" id="ex">Copier mes données</button><button class="btn x" id="rs">Tout effacer</button></div><div class="row"><button class="btn x" id="c2">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>`);closeBtn();
   $('st').value=prefs.theme;
   $('ex').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(data));$('se').textContent='Données copiées.'}catch(e){$('se').textContent='Copie impossible sur cet appareil.'}};
-  $('rs').onclick=async()=>{if(!navigator.onLine||queue.length){$('se').textContent='Il faut internet et des données synchronisées.';return}if(confirm('Effacer tous les clients et dettes ?')){const r=await sb.from('clients').delete().not('id','is',null);if(r.error){$('se').textContent='Suppression impossible.';return}data=[];cur=null;saveAll();render();close2()}};
+  $('rs').onclick=async()=>{if(!navigator.onLine||queue.length){$('se').textContent='Il faut internet et des données synchronisées.';return}if(confirm('Effacer tous les clients et dettes ?')){const r=await sb.from('clients').delete().not('id','is',null);if(r.error){$('se').textContent='Suppression impossible.';return}data=[];cur=null;await saveAll();render();close2()}};
   $('ok').onclick=()=>{
     prefs.theme=$('st').value;
     savePrefs();applyPrefs();render();close2();
   };
 };
 
-let reg=false;
+let reg=false,lockMode='account';
 const normId=v=>v.trim().toLowerCase().replace(/\s/g,'');
 const toEmail=id=>id.includes('@')?id:id.replace(/\D/g,'')+'@phone.komam.app';
-function showLock(r){
-  reg=!!r;
+function showLock(r,mode='account',user=null){
+  reg=!!r;lockMode=mode;unlockUser=user||unlockUser;
   $('lock').hidden=false;$('lt').textContent=prefs.name;
-  $('lsub').textContent=reg?'Créez votre compte':'Connectez-vous à votre compte';
-  $('li').value='';$('lp').value='';$('lp2').value='';$('le').textContent='';
+  const unlocking=mode==='unlock';
+  $('lsub').textContent=unlocking?'Entrez votre PIN pour déverrouiller vos données':(reg?'Créez votre compte':'Connectez-vous à votre compte');
+  $('li').value=unlocking?(user?.email||''):'';$('li').readOnly=unlocking;
+  $('lp').value='';$('lp2').value='';$('le').textContent='';
   $('lp2').hidden=!reg;
-  $('lgo').textContent=reg?'Créer mon compte':'Se connecter';
-  $('ltg').textContent=reg?'J’ai déjà un compte':'Créer un compte';
+  $('lgo').textContent=unlocking?'Déverrouiller':(reg?'Créer mon compte':'Se connecter');
+  $('ltg').textContent=unlocking?'Changer de compte':(reg?'J’ai déjà un compte':'Créer un compte');
+}
+async function activateUser(u,pin,online){
+  me=u;unlockUser=u;prefs.acct=(u.email||'').replace('@phone.komam.app','');
+  try{localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}))}catch(e){}
+  const raw=localStorage.getItem('vault:'+u.id);
+  if(raw){
+    const payload=await decryptVault(pin,JSON.parse(raw));
+    data=Array.isArray(payload.data)?payload.data:[];queue=Array.isArray(payload.queue)?payload.queue:[];premium=!!payload.premium;
+  }else{
+    if(!online)throw new Error('Première activation nécessaire : connectez-vous à Internet une fois pour protéger les données existantes.');
+    // Migration des anciennes données locales en clair, sans les effacer avant vérification du coffre.
+    data=jget('cache',[]);queue=jget('queue',[]);premium=jget('prem',false);
+    await encryptVault(pin,{data,queue,premium});
+    localStorage.removeItem(K('cache'));localStorage.removeItem(K('queue'));localStorage.removeItem(K('prem'));
+  }
+  $('lock').hidden=true;render();await refresh();
 }
 $('lgo').onclick=async()=>{
   const id=normId($('li').value),pin=$('lp').value;
-  if(!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)||/^\+?\d{8,15}$/.test(id))){$('le').textContent='Entrez un email ou un numéro valide.';return}
   if(!/^\d{6}$/.test(pin)){$('le').textContent='Le code PIN doit avoir 6 chiffres.';return}
+  if(lockMode==='account'&&!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)||/^\+?\d{8,15}$/.test(id))){$('le').textContent='Entrez un email ou un numéro valide.';return}
   if(reg&&$('lp2').value!==pin){$('le').textContent='Les deux codes PIN sont différents.';return}
   $('lgo').disabled=true;$('le').textContent='';
-  const email=toEmail(id);
-  const r=reg?await sb.auth.signUp({email,password:pin}):await sb.auth.signInWithPassword({email,password:pin});
-  $('lgo').disabled=false;
-  if(r.error){
-    const m=r.error.message||'';
-    $('le').textContent=/already|registered/i.test(m)?'Ce compte existe déjà. Connectez-vous.':/invalid login/i.test(m)?'Identifiant ou code PIN incorrect.':'Erreur : '+m;
-    return;
-  }
-  if(!r.data.session){$('le').textContent='Compte créé. Confirmez votre email, puis connectez-vous.';return}
-  enter(r.data.session.user);
+  try{
+    const email=toEmail(lockMode==='unlock'?(unlockUser?.email||id):id);
+    let user=null,online=navigator.onLine;
+    if(lockMode==='unlock'&&!online){
+      if(!unlockUser)throw new Error('Compte local introuvable. Connectez-vous à Internet.');
+      user=unlockUser;
+      await activateUser(user,pin,false);
+    }else{
+      let r;
+      try{r=reg?await sb.auth.signUp({email,password:pin}):await sb.auth.signInWithPassword({email,password:pin})}
+      catch(netErr){
+        if(lockMode==='unlock'&&localStorage.getItem('vault:'+(unlockUser?.id||''))&&/fetch|network|timeout|load failed/i.test(String(netErr))){await activateUser(unlockUser,pin,false);return}
+        throw netErr;
+      }
+      if(r.error){
+        const m=r.error.message||'';
+        if(lockMode==='unlock'&&localStorage.getItem('vault:'+(unlockUser?.id||''))&&/fetch|network|timeout|offline/i.test(m)){await activateUser(unlockUser,pin,false);return}
+        throw new Error(/already|registered/i.test(m)?'Ce compte existe déjà. Connectez-vous.':/invalid login/i.test(m)?'Identifiant ou code PIN incorrect.':m)
+      }
+      if(!r.data.session)throw new Error('Compte créé. Confirmez votre email, puis connectez-vous.');
+      user=r.data.session.user;
+      await activateUser(user,pin,true);
+    }
+  }catch(e){
+    const msg=e&&e.message?e.message:String(e);
+    $('le').textContent=/OperationError|decrypt|authenticate/i.test(msg)?'PIN incorrect ou coffre local illisible. Vérifiez votre PIN.':msg;
+  }finally{$('lgo').disabled=false}
 };
-$('ltg').onclick=()=>showLock(!reg);
-async function enter(u){me=u;prefs.acct=(u.email||'').replace('@phone.komam.app','');try{localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}))}catch(e){}
-  queue=jget('queue',[]);data=jget('cache',[]);premium=jget('prem',false);
-  $('lock').hidden=true;render();await refresh()}
-$('out').onclick=async()=>{if(queue.length&&!navigator.onLine){alert('Des données ne sont pas encore synchronisées. Reconnectez-vous à internet avant de vous déconnecter.');return}if(confirm('Se déconnecter ?')){await sb.auth.signOut();try{localStorage.removeItem('lastUser')}catch(e){}me=null;queue=[];premium=false;data=[];cur=null;render();close();close2();showLock(false)}};
+$('ltg').onclick=()=>{
+  if(lockMode==='unlock'){unlockUser=null;showLock(false,'account');return}
+  showLock(!reg,'account');
+};
+$('out').onclick=async()=>{if(queue.length&&!navigator.onLine){alert('Des données ne sont pas encore synchronisées. Reconnectez-vous à internet avant de vous déconnecter.');return}if(confirm('Se déconnecter ?')){await sb.auth.signOut();try{localStorage.removeItem('lastUser')}catch(e){}me=null;vaultKey=null;unlockUser=null;queue=[];premium=false;data=[];cur=null;render();close();close2();showLock(false,'account')}};
 applyPrefs();
 (async()=>{let u=null;try{const {data:s}=await sb.auth.getSession();u=s.session&&s.session.user}catch(e){}
-  if(!u&&!navigator.onLine){try{u=JSON.parse(localStorage.getItem('lastUser'))}catch(e){}}
-  if(u)enter(u);else showLock(false)})();
+  if(!u){try{u=JSON.parse(localStorage.getItem('lastUser'))}catch(e){}}
+  if(u){unlockUser=u;showLock(false,'unlock',u)}else showLock(false,'account')})();
 render();
-addEventListener('online',()=>{if(me)refresh()});
+addEventListener('online',()=>{if(me&&vaultKey)refresh()});
 addEventListener('offline',()=>render());
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
