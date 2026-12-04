@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kòmam</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1e6bb8"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--g:#1e6bb8;--gd:#12467d;--bg:#fafafa;--card:#f5f2f8;--tx:#1b1b1f;--mu:#5f5f66;--red:#c62828;--rbg:#ffcdd2;--ok:#2e7d32;--okbg:#c8e6c9;--or:#ef6c00;--sheet:#fff;--bd:#d8d4de;
 color-scheme:light dark;
@@ -87,14 +88,49 @@ main{padding:12px 14px 120px}
 <script>
 const sb=supabase.createClient('https://rikmvgnyvhjyqouyhsfp.supabase.co','sb_publishable_8t633Qr9xTOLRPpD2qreNw_T4rrrY2X');
 let data=[], cur=null, mode='debt';
+const FREE=15;
+let premium=false,queue=[],me=null,syncing=false;
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('fr-FR').replace(/\u202f/g,' ')+' F';
+const K=s=>s+':'+(me?me.id:'');
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K(k)));return v==null?d:v}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch(e){}};
+const saveAll=()=>{jset('cache',data);jset('queue',queue)};
+const planTxt=()=>(premium?'Premium à vie':'Gratuit · '+data.length+'/'+FREE+' clients')+(navigator.onLine?'':' · hors ligne');
 async function load(){
-  const [c,o]=await Promise.all([sb.from('clients').select('id,name').order('created_at'),sb.from('operations').select('id,client_id,type,amount,note,method,created_at').order('created_at')]);
-  if(c.error||o.error){alert('Chargement impossible. Vérifiez la connexion.');return}
+  let c,o,p;
+  try{[c,o,p]=await Promise.all([sb.from('clients').select('id,name').order('created_at'),sb.from('operations').select('id,client_id,type,amount,note,method,created_at').order('created_at'),sb.from('profiles').select('premium').maybeSingle()])}catch(e){}
+  if(!c||!o||c.error||o.error){data=jget('cache',[]);premium=jget('prem',false);render();return}
+  premium=!!(p&&p.data&&p.data.premium);jset('prem',premium);
   data=c.data.map(x=>({id:x.id,name:x.name,ops:o.data.filter(y=>y.client_id===x.id).map(y=>({id:y.id,t:y.type,a:y.amount,n:y.note||'',m:y.method||'',d:Date.parse(y.created_at)}))}));
-  render();
+  saveAll();render();
 }
+async function sync(){
+  if(syncing||!queue.length||!navigator.onLine)return;
+  syncing=true;let note='';
+  try{
+    while(queue.length){
+      const q=queue[0];
+      if(q.k==='c'){
+        const r=await sb.from('clients').insert({name:q.name,created_at:new Date(q.d).toISOString()}).select('id').single();
+        if(r.error){
+          if(/LIMIT_15/.test(r.error.message||'')){note='Limite de '+FREE+' clients atteinte : les clients ajoutés hors ligne en trop n’ont pas été enregistrés. Passez en Premium.';queue=queue.filter(x=>x.id!==q.id&&x.cid!==q.id);continue}
+          throw r.error;
+        }
+        queue.forEach(x=>{if(x.cid===q.id)x.cid=r.data.id});
+        const cl=data.find(x=>x.id===q.id);if(cl)cl.id=r.data.id;
+        if(cur===q.id)cur=r.data.id;
+      }else{
+        const r=await sb.from('operations').insert({client_id:q.cid,type:q.t,amount:q.a,note:q.n||null,method:q.m||null,created_at:new Date(q.d).toISOString()});
+        if(r.error)throw r.error;
+      }
+      queue.shift();saveAll();
+    }
+  }catch(e){}
+  syncing=false;
+  if(note)alert(note);
+}
+async function refresh(){await sync();if(queue.length)render();else await load()}
 const bal=p=>p.ops.reduce((s,o)=>s+(o.t==='debt'?o.a:-o.a),0);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -102,7 +138,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 function render(){
   const p=data.find(x=>x.id===cur);
   if(cur&&!p)cur=null;
-  $('back').hidden=!cur;
+  $('back').hidden=!cur;$('plan').textContent=planTxt();
   const m=$('main');
   if(!cur){
     $('title').textContent=prefs.name;
@@ -123,7 +159,7 @@ function render(){
       `<div class="row"><button class="btn x" id="del">Supprimer ce client</button></div>`;
     $('adddebt').onclick=()=>openSheet('debt',p.name);
     $('addpay').onclick=()=>openSheet('pay',p.name);
-    $('del').onclick=async()=>{if(confirm('Supprimer '+p.name+' et tout son historique ?')){const r=await sb.from('clients').delete().eq('id',p.id);if(r.error){alert('Suppression impossible.');return}data=data.filter(x=>x.id!==p.id);cur=null;render()}};
+    $('del').onclick=async()=>{if(!navigator.onLine||queue.length){alert('Suppression possible seulement avec internet, une fois les données synchronisées.');return}if(confirm('Supprimer '+p.name+' et tout son historique ?')){const r=await sb.from('clients').delete().eq('id',p.id);if(r.error){alert('Suppression impossible.');return}data=data.filter(x=>x.id!==p.id);cur=null;saveAll();render()}};
   }
 }
 function openSheet(t,name){
@@ -139,23 +175,19 @@ $('cancel').onclick=close;
 $('ov').onclick=e=>{if(e.target===$('ov'))close()};
 $('back').onclick=()=>{cur=null;render()};
 $('main').onclick=e=>{const c=e.target.closest('.card');if(c){cur=c.dataset.id;render();scrollTo(0,0)}};
-$('save').onclick=async()=>{
+$('save').onclick=()=>{
   const name=$('fn').value.trim(),a=parseInt($('fa').value,10),n=$('fo').value.trim();
   if(!name){$('err').textContent='Entrez un nom.';return}
   if(!a||a<=0){$('err').textContent='Entrez un montant supérieur à 0.';return}
   let p=data.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(!p&&mode==='pay'){$('err').textContent='Client introuvable.';return}
   if(p&&mode==='pay'&&a>bal(p)){$('err').textContent='Le paiement dépasse le reste à payer ('+fmt(bal(p))+').';return}
-  $('save').disabled=true;
-  try{
-    if(!p){const r=await sb.from('clients').insert({name}).select('id').single();if(r.error)throw r.error;p={id:r.data.id,name,ops:[]};data.push(p)}
-    const m=mode==='pay'?$('fm').value:'';
-    const r2=await sb.from('operations').insert({client_id:p.id,type:mode,amount:a,note:n||null,method:m||null}).select('id,created_at').single();
-    if(r2.error)throw r2.error;
-    p.ops.push({id:r2.data.id,t:mode,a,n,m,d:Date.parse(r2.data.created_at)});
-    close();render();
-  }catch(e){$('err').textContent='Enregistrement impossible. Vérifiez la connexion.'}
-  $('save').disabled=false;
+  if(!p&&!premium&&data.length>=FREE){close();showPremium(true);return}
+  const m=mode==='pay'?$('fm').value:'',d=Date.now();
+  if(!p){p={id:'t'+uid(),name,ops:[]};data.push(p);queue.push({k:'c',id:p.id,name,d})}
+  p.ops.push({id:'t'+uid(),t:mode,a,n,m,d});
+  queue.push({k:'o',cid:p.id,t:mode,a,n,m,d:d+1});
+  saveAll();close();render();refresh();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();close2()}});
 
@@ -166,7 +198,7 @@ prefs.name='Kòmam';
 const savePrefs=()=>{try{localStorage.setItem('prefs',JSON.stringify(prefs))}catch(e){}};
 function applyPrefs(){
   if(prefs.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=prefs.theme;
-  $('plan').textContent=prefs.plan==='free'?'Accès gratuit & illimité':'Accès Premium';
+  $('plan').textContent=planTxt();
   document.title=prefs.name;
 }
 const sheet2=h=>{$('sh2').innerHTML=h;$('ov2').classList.add('on')};
@@ -178,25 +210,23 @@ $('help').onclick=()=>{
   sheet2(`<h2>Aide</h2><p class="sub">Une question ou un souci ? Appelez-nous.</p><div class="row"><a class="btn o" style="text-align:center;text-decoration:none" href="tel:${HELP_PHONE.replace(/\s/g,'')}">Appeler ${HELP_PHONE}</a></div><div class="row"><a class="btn" style="text-align:center;text-decoration:none;background:#25d366;color:#0b2e17" target="_blank" rel="noopener" href="https://wa.me/${HELP_PHONE.replace(/\D/g,'')}">WhatsApp ${HELP_PHONE}</a></div><div class="row"><button class="btn x" id="c2">Fermer</button></div>`);closeBtn();
 };
 
-$('planbtn').onclick=()=>{
-  const f=prefs.plan==='free';
-  sheet2(`<h2>Votre accès</h2><div class="op"><div><b>Gratuit</b><div class="sub">Clients et dettes illimités</div></div><div class="sub">${f?'Actuel':''}</div></div><div class="op"><div><b>Premium (payant)</b><div class="sub">Option payante</div></div><div class="sub">${f?'':'Actuel'}</div></div><div class="row"><button class="btn x" id="c2">Fermer</button><button class="btn" id="sw">${f?'Passer en Premium':'Revenir au gratuit'}</button></div>`);closeBtn();
-  $('sw').onclick=()=>{
-    if(!f){prefs.plan='free';savePrefs();applyPrefs();close2();return}
-    sheet2(`<h2>Payer le Premium</h2><p class="sub">Choisissez votre moyen de paiement. Un message WhatsApp s’ouvre pour envoyer la preuve de paiement.</p><div class="row"><button class="btn o" data-m="Orange Money">Orange Money</button></div><div class="row"><button class="btn" data-m="Moov Money">Moov Money</button></div><div class="row"><button class="btn" data-m="Wave" style="background:#1dc8ff;color:#06303d">Wave</button></div><div class="row"><button class="btn x" id="c2">Annuler</button><button class="btn x" id="act">Paiement confirmé : activer</button></div>`);closeBtn();
-    $('sh2').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
-      const msg=encodeURIComponent('Bonjour, je veux passer en Premium. Je paie par '+b.dataset.m+'.');
-      window.open('https://wa.me/'+HELP_PHONE.replace(/\D/g,'')+'?text='+msg,'_blank');
-    });
-    $('act').onclick=()=>{prefs.plan='premium';savePrefs();applyPrefs();close2()};
-  };
-};
+function showPremium(limit){
+  const tx=premium?'Merci ! Vos clients sont illimités, à vie.':(limit?'Vous avez atteint la limite de '+FREE+' clients du plan gratuit. ':'')+'Choisissez un moyen de paiement ci-dessous.';
+  const pay=premium?'':`<div class="row"><button class="btn o" data-m="Orange Money">Orange Money</button></div><div class="row"><button class="btn" data-m="Moov Money">Moov Money</button></div><div class="row"><button class="btn" data-m="Wave" style="background:#1dc8ff;color:#06303d">Wave</button></div><p class="sub">Un message WhatsApp s’ouvre avec votre compte. Une fois votre accès activé, touchez « Vérifier mon accès ».</p><div class="row"><button class="btn x" id="chk">Vérifier mon accès</button></div>`;
+  sheet2(`<h2>${premium?'Premium actif':'Passer en Premium'}</h2><p class="sub">${tx}</p><div class="op"><div><b>Gratuit</b><div class="sub">Jusqu’à ${FREE} clients</div></div><div class="sub">${premium?'':'Actuel'}</div></div><div class="op"><div><b>Premium</b><div class="sub">Clients illimités · 3 500 FCFA, une seule fois</div></div><div class="sub">${premium?'Actuel':''}</div></div>${pay}<div class="row"><button class="btn x" id="c2">Fermer</button></div>`);closeBtn();
+  $('sh2').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    const msg=encodeURIComponent('Bonjour, je veux le Premium à vie (3 500 FCFA). Mon compte : '+(prefs.acct||'')+'. Je paie par '+b.dataset.m+'.');
+    window.open('https://wa.me/'+HELP_PHONE.replace(/\D/g,'')+'?text='+msg,'_blank');
+  });
+  const k=$('chk');if(k)k.onclick=async()=>{k.disabled=true;await load();showPremium(false)};
+}
+$('planbtn').onclick=()=>showPremium(false);
 
 $('set').onclick=()=>{
   sheet2(`<h2>Paramètres</h2><label for="st">Thème</label><select id="st"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><div class="err" id="se"></div><div class="row"><button class="btn x" id="ex">Copier mes données</button><button class="btn x" id="rs">Tout effacer</button></div><div class="row"><button class="btn x" id="c2">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>`);closeBtn();
   $('st').value=prefs.theme;
   $('ex').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(data));$('se').textContent='Données copiées.'}catch(e){$('se').textContent='Copie impossible sur cet appareil.'}};
-  $('rs').onclick=async()=>{if(confirm('Effacer tous les clients et dettes ?')){const r=await sb.from('clients').delete().not('id','is',null);if(r.error){$('se').textContent='Suppression impossible.';return}data=[];cur=null;render();close2()}};
+  $('rs').onclick=async()=>{if(!navigator.onLine||queue.length){$('se').textContent='Il faut internet et des données synchronisées.';return}if(confirm('Effacer tous les clients et dettes ?')){const r=await sb.from('clients').delete().not('id','is',null);if(r.error){$('se').textContent='Suppression impossible.';return}data=[];cur=null;saveAll();render();close2()}};
   $('ok').onclick=()=>{
     prefs.theme=$('st').value;
     savePrefs();applyPrefs();render();close2();
@@ -233,11 +263,18 @@ $('lgo').onclick=async()=>{
   enter(r.data.session.user);
 };
 $('ltg').onclick=()=>showLock(!reg);
-async function enter(u){prefs.acct=(u.email||'').replace('@phone.komam.app','');$('lock').hidden=true;await load()}
-$('out').onclick=async()=>{if(confirm('Se déconnecter ?')){await sb.auth.signOut();data=[];cur=null;render();close();close2();showLock(false)}};
+async function enter(u){me=u;prefs.acct=(u.email||'').replace('@phone.komam.app','');try{localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}))}catch(e){}
+  queue=jget('queue',[]);data=jget('cache',[]);premium=jget('prem',false);
+  $('lock').hidden=true;render();await refresh()}
+$('out').onclick=async()=>{if(queue.length&&!navigator.onLine){alert('Des données ne sont pas encore synchronisées. Reconnectez-vous à internet avant de vous déconnecter.');return}if(confirm('Se déconnecter ?')){await sb.auth.signOut();try{localStorage.removeItem('lastUser')}catch(e){}me=null;queue=[];premium=false;data=[];cur=null;render();close();close2();showLock(false)}};
 applyPrefs();
-(async()=>{const {data:s}=await sb.auth.getSession();if(s.session)enter(s.session.user);else showLock(false)})();
+(async()=>{let u=null;try{const {data:s}=await sb.auth.getSession();u=s.session&&s.session.user}catch(e){}
+  if(!u&&!navigator.onLine){try{u=JSON.parse(localStorage.getItem('lastUser'))}catch(e){}}
+  if(u)enter(u);else showLock(false)})();
 render();
+addEventListener('online',()=>{if(me)refresh()});
+addEventListener('offline',()=>render());
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
