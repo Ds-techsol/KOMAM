@@ -15,12 +15,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Preparer le projet Android
         run: |
@@ -30,6 +30,8 @@ jobs:
           (function(){
             var C=window.Capacitor;
             if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+            var A=C.Plugins&&C.Plugins.App;
+            if(A)A.addListener('backButton',function(e){if(e.canGoBack)history.back();else A.exitApp();});
             var P=C.Plugins&&C.Plugins.SpeechRecognition;
             if(!P)return;
             function NSR(){this.lang='fr-FR';this.interimResults=false;this.maxAlternatives=1;this.onresult=null;this.onerror=null;this.onend=null;}
@@ -71,10 +73,11 @@ jobs:
             "version": "1.0.0",
             "private": true,
             "dependencies": {
-              "@capacitor/android": "^6.2.0",
-              "@capacitor/cli": "^6.2.0",
-              "@capacitor/core": "^6.2.0",
-              "@capacitor-community/speech-recognition": "^6.0.1"
+              "@capacitor/android": "^8.0.0",
+              "@capacitor/app": "^8.0.0",
+              "@capacitor/cli": "^8.0.0",
+              "@capacitor/core": "^8.0.0",
+              "@capgo/capacitor-speech-recognition": "^8.0.0"
             }
           }
           JSON
@@ -97,13 +100,11 @@ jobs:
       - name: Icone Komam
         run: |
           R=android/app/src/main/res
-          IM=$(command -v magick || true)
-          if [ -z "$IM" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; IM=$(command -v magick || command -v convert); fi
           for d in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
             set -- $d
-            $IM www/icon-512.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher.png
-            $IM www/icon-512.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher_round.png
-            $IM www/icon-maskable-512.png -resize ${3}x${3} $R/mipmap-$1/ic_launcher_foreground.png
+            convert www/icon-512.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher.png
+            convert www/icon-512.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher_round.png
+            convert www/icon-maskable-512.png -resize ${3}x${3} $R/mipmap-$1/ic_launcher_foreground.png
           done
           cat > $R/values/ic_launcher_background.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
