@@ -123,7 +123,7 @@ jobs:
           name: Komam-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Compiler l AAB signe pour le Play Store
+      - name: Compiler l APK et l AAB signes
         if: env.HAS_KEYSTORE == 'true'
         env:
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -132,11 +132,18 @@ jobs:
         working-directory: android
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$GITHUB_WORKSPACE/komam.keystore"
-          ./gradlew bundleRelease \
+          ./gradlew assembleRelease bundleRelease \
             -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/komam.keystore" \
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASS"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/komam.apk"
+
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEYSTORE == 'true'
+        with:
+          name: Komam-APK-signe
+          path: komam.apk
 
       - uses: actions/upload-artifact@v4
         if: env.HAS_KEYSTORE == 'true'
