@@ -1,7 +1,0 @@
-{
-  "appId": "com.dstech.komam",
-  "appName": "Komam",
-  "webDir": "www",
-  "server": { "androidScheme": "https" },
-  "android": { "backgroundColor": "#FFF7F0" }
-}
