@@ -1522,7 +1522,7 @@ function renderShop(m){
   }else if(shopTab==='sales'){
     const vs=shop.ventes;
     h+='<div class="sub" style="margin:0 2px 6px">Ce mois-ci : <b>'+fmt(sum(vs,v=>Number(v.total)))+'</b> · '+vs.length+' vente'+(vs.length>1?'s':'')+'</div>';
-    h+=vs.length?vs.map(v=>{const pay=v.paye==null?Number(v.total):Number(v.paye),reste=Number(v.total)-pay;const t=new Date(v.created_at);return '<div class="op"><div><b class="p">+ '+fmt(Number(v.total))+'</b>'+(reste>0?'<span class="badge">Crédit '+fmt(reste)+'</span>':'')+'<div class="sub">'+v.quantite+' × '+esc(v.nom)+' · '+fmt(v.prix_unitaire)+(v.client_nom?' · '+esc(v.client_nom):'')+'</div><div class="sub">'+dateFr(t)+' '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</div></div><button class="ib" style="background:var(--o100);color:var(--o700)" data-rc="'+esc(v.id)+'" aria-label="Envoyer le reçu">'+ic('share')+'</button></div>'}).join(''):'<div class="empty"><b>Aucune vente ce mois-ci</b>Touchez « Vendre » pour enregistrer la première.</div>';
+    h+=vs.length?vs.map(v=>{const pay=v.paye==null?Number(v.total):Number(v.paye),reste=Number(v.total)-pay;const t=new Date(v.created_at);return '<div class="op"><div><b class="p">+ '+fmt(Number(v.total))+'</b>'+(reste>0?'<span class="badge">Crédit '+fmt(reste)+'</span>':'')+'<div class="sub">'+v.quantite+' × '+esc(v.nom)+' · '+fmt(v.prix_unitaire)+(v.client_nom?' · '+esc(v.client_nom):'')+'</div><div class="sub">'+dateFr(t)+' '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</div></div><div style="display:flex;gap:6px"><button class="ib" style="background:var(--o100);color:var(--o700)" data-rc="'+esc(v.id)+'" aria-label="Envoyer le reçu">'+ic('share')+'</button><button class="ib" style="background:var(--o100);color:var(--o700);font-size:12px;font-weight:700" data-pdf="'+esc(v.id)+'" aria-label="Reçu en PDF">PDF</button></div></div>'}).join(''):'<div class="empty"><b>Aucune vente ce mois-ci</b>Touchez « Vendre » pour enregistrer la première.</div>';
   }else{
     const ds=shop.depenses;
     h+='<div class="sub" style="margin:0 2px 6px">Ce mois-ci : <b>'+fmt(sum(ds,d=>d.montant))+'</b></div>';
@@ -1538,6 +1538,7 @@ function renderShop(m){
   m.querySelectorAll('.seg [data-t]').forEach(b=>b.onclick=()=>{if(shopTab===b.dataset.t)return;shq='';vstack.push([view,shopTab]);hpush();shopTab=b.dataset.t;render()});
   m.querySelectorAll('.seg [data-p]').forEach(b=>b.onclick=()=>{period=b.dataset.p;render()});
   m.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProductForm(b.dataset.pid));
+  m.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{const v=shop.ventes.find(x=>x.id===b.dataset.pdf);if(v)sharePdf(receiptOf(v))});
   m.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const v=shop.ventes.find(x=>x.id===b.dataset.rc);if(v)sendReceipt(receiptOf(v))});
   const s1=$('sh-sale');if(s1)s1.onclick=openSale;const s2=$('sh-exp');if(s2)s2.onclick=openExpense;
   m.querySelectorAll('[data-share]').forEach(b=>b.onclick=openShare);
@@ -1555,9 +1556,31 @@ function sendReceipt(r){
   const c=r.client&&data.find(x=>x.name.toLowerCase()===r.client.toLowerCase());
   window.open('https://wa.me/'+((c&&c.tel)||'')+'?text='+encodeURIComponent(receiptText(r)),'_blank');
 }
+// ===== Reçu en PDF (généré sur le téléphone, sans service externe) =====
+const L1=t=>[...String(t)].map(c=>{const k=c.codePointAt(0);if(k===0x202f||k===160)return' ';if(k<256)return c;const m={0x2019:0x92,0x2018:0x91,0x201c:0x93,0x201d:0x94,0x2013:0x96,0x2014:0x97,0x2026:0x85,0x20ac:0x80}[k];return m?String.fromCharCode(m):'?'}).join('');
+function receiptPdf(r){
+  const dt=new Date(r.d),T=(x,y,f,sz,t)=>'BT /F'+f+' '+sz+' Tf '+x+' '+y+' Td ('+L1(t).replace(/[\\()]/g,'\\$&')+') Tj ET\n';
+  const cut=(t,n)=>String(t).length>n?String(t).slice(0,n-1)+'…':String(t);
+  let c=T(40,540,2,20,cut(prefs.shop||'Ma boutique',28))+T(40,514,1,12,'Reçu'+(r.ref?' N° '+r.ref:''))+T(40,498,1,11,dateFr(dt)+' '+dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))
+    +(r.client?T(40,482,1,11,'Client : '+cut(r.client,32)):'')+'0.6 w 40 470 m 380 470 l S\n'
+    +T(40,445,1,13,r.q+' × '+cut(r.nom,30))+T(40,425,1,12,'Prix unitaire : '+fmt(r.px))
+    +T(40,395,2,16,'Total : '+fmt(r.tot))+T(40,372,1,13,'Payé : '+fmt(r.pay))+(r.reste>0?T(40,352,2,13,'Reste à payer : '+fmt(r.reste)):'')
+    +T(40,300,1,12,'Merci pour votre confiance !')+(r.ref?T(40,60,1,8,'Référence '+r.ref+' · enregistré dans KOMAM, non modifiable'):'');
+  const o=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 595] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>','<< /Length '+c.length+' >>\nstream\n'+c+'endstream'];
+  let s='%PDF-1.4\n',off=[];o.forEach((b,i)=>{off.push(s.length);s+=(i+1)+' 0 obj\n'+b+'\nendobj\n'});
+  const x=s.length;s+='xref\n0 '+(o.length+1)+'\n0000000000 65535 f \n'+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(o.length+1)+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF';
+  return Uint8Array.from(s,ch=>ch.charCodeAt(0)&255);
+}
+async function sharePdf(r){
+  const file=new File([receiptPdf(r)],'recu-'+(r.ref||'komam')+'.pdf',{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Reçu '+(r.ref||'')});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
 function showReceipt(r){
-  sheet2('<h2>Vente enregistrée</h2>'+(r.ref?'<div class="sub" style="margin:-4px 0 10px">Reçu N° '+esc(r.ref)+' · non modifiable</div>':'')+'<div class="tile" style="box-shadow:none;background:var(--bg)"><div class="k">'+r.q+' × '+esc(r.nom)+'</div><div class="v">'+fmt(r.tot)+'</div>'+(r.reste>0?'<div class="sub">Payé '+fmt(r.pay)+' · reste <b>'+fmt(r.reste)+'</b> ajouté aux dettes de '+esc(r.client)+'</div>':'<div class="sub">Payé en totalité</div>')+'</div><div class="row" style="flex-direction:column"><button class="btn wa" id="rcw">'+ic('chat')+'Envoyer le reçu sur WhatsApp</button><button class="btn gh" id="c2">Terminer</button></div>');closeBtn();
+  sheet2('<h2>Vente enregistrée</h2>'+(r.ref?'<div class="sub" style="margin:-4px 0 10px">Reçu N° '+esc(r.ref)+' · non modifiable</div>':'')+'<div class="tile" style="box-shadow:none;background:var(--bg)"><div class="k">'+r.q+' × '+esc(r.nom)+'</div><div class="v">'+fmt(r.tot)+'</div>'+(r.reste>0?'<div class="sub">Payé '+fmt(r.pay)+' · reste <b>'+fmt(r.reste)+'</b> ajouté aux dettes de '+esc(r.client)+'</div>':'<div class="sub">Payé en totalité</div>')+'</div><div class="row" style="flex-direction:column"><button class="btn wa" id="rcw">'+ic('chat')+'Envoyer le reçu sur WhatsApp</button><button class="btn sec" id="rcp" type="button">Recevoir en PDF</button><button class="btn gh" id="c2">Terminer</button></div>');closeBtn();
   $('rcw').onclick=()=>sendReceipt(r);
+  $('rcp').onclick=()=>sharePdf(r);
 }
 function openSale(){
   const ps=shop.produits.filter(x=>x.stock>0);
