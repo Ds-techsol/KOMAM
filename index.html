@@ -225,20 +225,48 @@ main{padding:14px 14px calc(168px + env(safe-area-inset-bottom,0px))}
 .pubc .pr{font-weight:800;color:var(--o600);font-size:17px}
 .pubc .btn{margin-top:auto;padding:9px;font-size:14px;border-radius:12px;min-height:42px}
 .pubf{max-width:560px;margin:0 auto;padding:0 14px;text-align:center}
-#land{position:fixed;inset:0;z-index:20;overflow:auto;background:#FFF7F0;color:#2b1608;text-align:center}
+#land{position:fixed;inset:0;z-index:20;overflow:auto;background:#FFF7F0;color:#2b1608;text-align:center;padding-bottom:84px}
 #land[hidden]{display:none}
-.ln{display:flex;align-items:center;gap:10px;margin:calc(12px + env(safe-area-inset-top,0px)) 16px 0;padding:12px 18px;background:#fff;border-radius:40px;box-shadow:0 8px 24px #0001;font-size:20px}
+.ln{display:flex;align-items:center;gap:10px;margin:calc(12px + env(safe-area-inset-top,0px)) 16px 0;padding:12px 18px;background:#fff;border-radius:40px;box-shadow:0 8px 24px #0001;font-size:20px;position:relative;z-index:2}
 .ln img{width:40px;height:40px;border-radius:10px}
-.lh{max-width:520px;margin:auto;padding:24px 20px}
-.lb{display:inline-block;border:1px solid #f3b58a;color:#b4470a;border-radius:30px;padding:8px 14px;font-size:13px;font-weight:700}
-.lh h1{font-size:34px;line-height:1.15;margin:16px 0}
-.lh mark{background:linear-gradient(transparent 60%,#ffc08f 60%);color:inherit}
-.la{display:block;box-sizing:border-box;width:100%;margin-top:12px;padding:16px;border:0;border-radius:40px;background:#EA5B0C;color:#fff;font:700 17px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.la.s{background:#fff;color:#2b1608;border:1px solid #e8d9cd}
-.lc{max-width:480px;margin:0 auto 12px;width:calc(100% - 32px);box-sizing:border-box;background:#fff;border-radius:22px;padding:4px 18px}
+.lh{position:relative;overflow:hidden;max-width:560px;margin:0 auto;padding:26px 20px 10px}
+.lh>*:not(.fl){position:relative;z-index:1}
+.fl i{position:absolute;font-style:normal;font-size:26px;opacity:.3;animation:lfl 6s ease-in-out infinite}
+.fl i:nth-child(1){left:6%;top:6%}.fl i:nth-child(2){right:8%;top:14%;animation-delay:-1s}.fl i:nth-child(3){left:10%;top:40%;animation-delay:-2s}
+.fl i:nth-child(4){right:6%;top:44%;animation-delay:-3s}.fl i:nth-child(5){left:4%;top:70%;animation-delay:-4s}.fl i:nth-child(6){right:10%;top:72%;font-size:15px;font-weight:800;color:#b4470a;animation-delay:-5s}
+@keyframes lfl{50%{transform:translateY(-14px) rotate(8deg)}}
+.lb{display:inline-block;border:2px solid #f3b58a;background:#fff;color:#b4470a;border-radius:30px;padding:12px 16px;font-size:17px;font-weight:800;letter-spacing:.04em;line-height:1.3;margin:6px 0}
+#land h1{font-size:36px;line-height:1.12;margin:14px 0}
+#land mark{background:linear-gradient(transparent 60%,#ffc08f 60%);color:inherit}
+.lsub{font-size:17px;line-height:1.5;color:#5b4636}
+.la{display:block;box-sizing:border-box;width:100%;margin-top:12px;padding:16px;border:0;border-radius:40px;background:#EA5B0C;color:#fff;font:700 17px inherit;font-family:inherit;text-decoration:none;cursor:pointer;box-shadow:0 8px 20px #ea5b0c44;animation:lpu 2.6s ease-in-out infinite}
+.la.g{background:#16a34a;box-shadow:0 8px 20px #16a34a44;animation:none}
+@keyframes lpu{50%{transform:scale(1.025)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.chips span{background:#fff;border-radius:20px;padding:8px 12px;font-size:14px;box-shadow:0 2px 8px #0001}
+.mock{margin:18px auto;max-width:300px;background:#EA5B0C;color:#fff;border-radius:28px;padding:18px;text-align:left;box-shadow:0 16px 40px #ea5b0c55;transform:rotate(-2deg)}
+.mock small{opacity:.85}.mock b{display:block;font-size:28px;margin:4px 0 12px}
+.mock div{display:flex;align-items:center;gap:10px;background:#fff;color:#2b1608;border-radius:16px;padding:10px;margin-top:8px}
+.mock span{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#FFE3CC;color:#b4470a;font-weight:800}
+.mock em{margin-left:auto;font-style:normal;font-weight:700;color:#c0392b}
+.sec{max-width:560px;margin:0 auto;padding:22px 16px}
+.sec h2{font-size:26px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lc{background:#fff;border-radius:22px;padding:16px 12px;box-shadow:0 4px 14px #0001}
+.lc b{font-size:30px}.lc h3{margin:6px 0 4px;font-size:18px}.lc p{margin:0;font-size:14px;color:#5b4636;line-height:1.4}
+.steps{display:grid;gap:12px}.steps div{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px;text-align:left}
+.steps span{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#EA5B0C;color:#fff;font-weight:800}.steps p{margin:0}
+.price{background:#fff;border-radius:22px;padding:18px;line-height:1.7}
+details{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;text-align:left}summary{font-weight:700;cursor:pointer}details p{margin:8px 0 0;color:#5b4636}
+.cta{background:linear-gradient(160deg,#FFD9BD,#FFF7F0);border-radius:28px;margin:10px auto}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+.lbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fffc;backdrop-filter:blur(8px);transform:translateY(110%);transition:transform .3s}
+.lbar.on{transform:none}.lbar .la{margin:0;padding:13px;animation:none}
 #land footer{background:#111;color:#bbb;margin-top:24px;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px))}
 #land footer a{color:#fff}
 #lpv{background:none;border:0;color:#bbb;text-decoration:underline;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.fl i,.la{animation:none}.rv{opacity:1;transform:none;transition:none}}
+#ov2{z-index:30}
 </style>
 </head>
 <body>
@@ -318,7 +346,8 @@ main{padding:14px 14px calc(168px + env(safe-area-inset-bottom,0px))}
 
 <div class="rl" id="rl" hidden><div class="rlt"><button id="rlx" type="button" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><div class="rltabs"><button id="rtA" type="button" class="on">Pour vous</button><button id="rtF" type="button">Abonnements</button></div><button id="rlp" type="button" aria-label="Publier une vidéo"><svg class="i"><use href="#i-plus"/></svg></button></div><div class="rlf" id="rlf"></div></div>
 <div class="ov" id="ov2"><div class="sheet" id="sh2" role="dialog" aria-modal="true"></div></div>
-<div class="lock" id="lock" hidden><span class="logo"><img src="logo.png" alt="" width="64" height="64" decoding="async"></span><h1 id="lt"></h1><p id="lsub" style="margin:0;opacity:.9"></p><input id="li" autocomplete="username" placeholder="Email ou numéro de téléphone" aria-label="Email ou numéro de téléphone"><input id="lp" type="password" maxlength="32" autocomplete="current-password" placeholder="Code secret (6 caractères min.)" aria-label="Code secret"><input id="lp2" type="password" maxlength="32" autocomplete="new-password" placeholder="Confirmer le code secret" aria-label="Confirmer le code secret" hidden><p class="hint" id="lh" hidden>Il protège vos données sur ce téléphone. Chiffres ou lettres : plus il est long, plus il est sûr (8 caractères ou plus conseillé).</p><div class="err" id="le"></div><button class="btn" id="lgo">Se connecter</button><button class="lk" id="ltg">Créer un compte</button><button class="lk" id="lpriv" type="button" style="font-size:14px;opacity:.9">Confidentialité</button>
+<div class="lock" id="lock" hidden><span class="logo"><img src="logo.png" alt="" width="64" height="64" decoding="async"></span><h1 id="lt"></h1><p id="lsub" style="margin:0;opacity:.9"></p><input id="li" autocomplete="username" placeholder="Email ou numéro de téléphone" aria-label="Email ou numéro de téléphone"><input id="lp" type="password" maxlength="32" autocomplete="current-password" placeholder="Code secret (6 caractères min.)" aria-label="Code secret"><input id="lp2" type="password" maxlength="32" autocomplete="new-password" placeholder="Confirmer le code secret" aria-label="Confirmer le code secret" hidden><p class="hint" id="lh" hidden>Il protège vos données sur ce téléphone. Chiffres ou lettres : plus il est long, plus il est sûr (8 caractères ou plus conseillé).</p><div class="err" id="le"></div><button class="btn" id="lgo">Se connecter</button><button class="lk" id="ltg">Créer un compte</button>
+<button type="button" id="lforgot" style="background:none;border:0;color:#fff;text-decoration:underline;font:inherit;margin-top:6px">Code oublié ?</button><button class="lk" id="lpriv" type="button" style="font-size:14px;opacity:.9">Confidentialité</button>
 <div id="priv" hidden><h2>Confidentialité</h2><p>KOMAM respecte vos données. Voici ce que fait l’application.</p>
 <h3>Données enregistrées</h3><p>Votre numéro ou email (identifiant du compte), vos clients, dettes, paiements, produits, ventes, dépenses et les messages vocaux que vous enregistrez.</p>
 <h3>Où elles sont stockées</h3><p>Sur votre téléphone, chiffrées avec votre code secret, et en copie sur nos serveurs (Supabase) pour retrouver vos données sur un autre appareil. Vos données ne sont visibles que depuis votre compte.</p>
@@ -333,17 +362,38 @@ main{padding:14px 14px calc(168px + env(safe-area-inset-bottom,0px))}
 
 <div id="land" hidden>
 <div class="ln"><img src="logo.png" alt=""><b>KOMAM</b></div>
-<div class="lh">
-<p class="lb">● Pensé pour les commerçants d’Afrique</p>
+<section class="lh">
+<div class="fl" aria-hidden="true"><i>💰</i><i>📦</i><i>🛍️</i><i>📱</i><i>🛒</i><i>FCFA</i></div>
+<p class="lb">● PENSÉ POUR LES COMMERÇANTS D’AFRIQUE</p>
 <h1>Gérez vos dettes et votre boutique <mark>simplement.</mark></h1>
-<p>Suivez ce qu’on vous doit, gérez vos ventes, publiez vos produits sur le marché et partagez vos vidéos.</p>
+<p class="lsub">Suivez ce qu’on vous doit, gérez vos ventes, publiez vos produits sur le marché et partagez vos vidéos.</p>
 <button type="button" class="la" id="lgoapp">Commencer maintenant ↗</button>
-<a class="la s" href="telecharger.html">⬇ Télécharger l’application</a>
-</div>
-<div class="lc"><h3>📒 Dettes</h3><p>Notez les dettes et paiements, et relancez vos clients par WhatsApp.</p></div>
-<div class="lc"><h3>🏪 Boutique</h3><p>Produits, ventes, dépenses et boutique en ligne à partager.</p></div>
-<div class="lc"><h3>🌍 Marché</h3><p>Publiez vos annonces et partagez votre lien.</p></div>
+<a class="la g" href="telecharger.html">⬇ Télécharger l’application</a>
+<div class="chips"><span>✅ Gratuit pour commencer</span><span>📶 Marche sans internet</span><span>🔒 Données protégées</span></div>
+<div class="mock rv" aria-hidden="true"><small>Reste à encaisser</small><b>4 000 FCFA</b><div><span>A</span>Awa<em>3 000 FCFA</em></div><div><span>I</span>Ibrahim<em>1 000 FCFA</em></div></div>
+</section>
+<section class="sec"><h2 class="rv">Tout pour votre commerce</h2><div class="grid">
+<div class="lc rv"><b>📒</b><h3>Dettes</h3><p>Notez dettes et paiements, relancez par WhatsApp.</p></div>
+<div class="lc rv"><b>🏪</b><h3>Boutique</h3><p>Stock, ventes, dépenses et bénéfice au même endroit.</p></div>
+<div class="lc rv"><b>🌍</b><h3>Marché</h3><p>Publiez vos annonces et partagez votre lien.</p></div>
+<div class="lc rv"><b>🎬</b><h3>Réels</h3><p>Montrez vos produits en vidéos courtes.</p></div>
+<div class="lc rv"><b>🧾</b><h3>Reçus</h3><p>Envoyez un reçu à vos clients sur WhatsApp.</p></div>
+<div class="lc rv"><b>🎁</b><h3>Parrainage</h3><p>Gagnez une commission en parrainant.</p></div>
+</div></section>
+<section class="sec"><h2 class="rv">Comment ça marche</h2><div class="steps">
+<div class="rv"><span>1</span><p>Créez votre compte avec votre numéro.</p></div>
+<div class="rv"><span>2</span><p>Ajoutez vos clients et vos produits.</p></div>
+<div class="rv"><span>3</span><p>Suivez, vendez et encaissez.</p></div></div></section>
+<section class="sec"><h2 class="rv">Simple et abordable</h2><p class="rv price" id="lprix"></p></section>
+<section class="sec"><h2 class="rv">Questions fréquentes</h2>
+<details class="rv"><summary>Est-ce gratuit ?</summary><p id="lfaq1"></p></details>
+<details class="rv"><summary>Mes données sont-elles protégées ?</summary><p>Elles sont chiffrées sur votre téléphone et protégées par votre code secret.</p></details>
+<details class="rv"><summary>Ça marche sans internet ?</summary><p>Oui, vous pouvez continuer à noter vos opérations ; elles se synchronisent dès que la connexion revient.</p></details>
+<details class="rv"><summary>Comment installer l’application ?</summary><p>Touchez « Télécharger l’application », ouvrez le fichier et autorisez l’installation si Android le demande.</p></details>
+</section>
+<section class="sec cta rv"><h2>Prêt à vous lancer ?</h2><button type="button" class="la" id="lgo2">Commencer maintenant ↗</button></section>
 <footer><div id="lsoc"></div><p id="ltel"></p><p>© <span id="lan"></span> Komam — Tous droits réservés</p><button type="button" id="lpv">Politique de confidentialité</button></footer>
+<div class="lbar" id="lbar"><button type="button" class="la" id="lgo3">Commencer</button><a class="la g" href="telecharger.html">⬇ Télécharger</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -362,12 +412,12 @@ const K=s=>s+':'+(me?me.id:'');
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K(k)));return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch(e){}};
 const ic=n=>'<svg class="i"><use href="#i-'+n+'"/></svg>';
-const VAULT_ITERATIONS=310000;
+const VAULT_ITERATIONS=600000,OLD_ITER=310000;let vaultIter=VAULT_ITERATIONS;
 const b64=b=>{const a=new Uint8Array(b);let v='';for(let i=0;i<a.length;i++)v+=String.fromCharCode(a[i]);return btoa(v)};
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function deriveVaultKey(pin,salt){
+async function deriveVaultKey(pin,salt,it=VAULT_ITERATIONS){
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:VAULT_ITERATIONS,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function encryptVault(pin,payload){
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
@@ -377,13 +427,13 @@ async function encryptVault(pin,payload){
   // Vérifier le coffre avant de supprimer les anciennes données.
   await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
   localStorage.setItem('vault:'+me.id,JSON.stringify(record));
-  vaultKey=key;
+  vaultKey=key;vaultIter=VAULT_ITERATIONS;
 }
 async function decryptVault(pin,record){
   if(!record||record.v!==1)throw new Error('Coffre local non reconnu.');
-  const salt=un64(record.salt),iv=un64(record.iv),key=typeof pin==='string'?await deriveVaultKey(pin,salt):pin;
+  const salt=un64(record.salt),iv=un64(record.iv),key=typeof pin==='string'?await deriveVaultKey(pin,salt,record.iterations||OLD_ITER):pin;
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,un64(record.cipher));
-  vaultKey=key;return JSON.parse(new TextDecoder().decode(plain));
+  vaultKey=key;vaultIter=record.iterations||OLD_ITER;return JSON.parse(new TextDecoder().decode(plain));
 }
 const saveAll=()=>{
   if(!me||!vaultKey)return Promise.reject(new Error('Coffre verrouillé.'));
@@ -392,7 +442,7 @@ const saveAll=()=>{
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},vaultKey,new TextEncoder().encode(snapshot));
     const old=JSON.parse(localStorage.getItem('vault:'+me.id)||'{}');
-    const record={v:1,iterations:VAULT_ITERATIONS,salt:old.salt,iv:b64(iv),cipher:b64(cipher)};
+    const record={v:1,iterations:vaultIter,salt:old.salt,iv:b64(iv),cipher:b64(cipher)};
     localStorage.setItem('vault:'+me.id,JSON.stringify(record));
   });
   return saveChain;
@@ -474,13 +524,14 @@ $('fab').onclick=()=>{if(fabFn)fabFn()};
 function fillNames(){$('names').innerHTML=data.map(x=>'<option value="'+esc(x.name)+'">').join('')}
 let silent=false,lastSig='';
 function render(){
-  const sig=JSON.stringify([view,shopTab,cur,period,data,shop,mk,refd,prof,premium,queue.length]);
+  const sig=JSON.stringify([view,shopTab,cur,period,shTop,data,shop,mk,refd,prof,premium,queue.length]);
   if(silent&&sig===lastSig)return;
   lastSig=sig;
   const p=data.find(x=>x.id===cur);
   if(cur&&!p){cur=null;hback()}
   const m=$('main');
   $('nd').classList.toggle('on',view==='debts');$('ns').classList.toggle('on',view==='shop');$('nr').classList.toggle('on',view==='ref');$('nm').classList.toggle('on',view==='market');
+  $('planbtn').hidden=premium;
   $('plan').textContent=planTxt();
   $('plan2').textContent=premium?'Merci pour votre confiance':'Passez en Premium : '+fmt(PRICE)+' pour 12 mois';
   $('back').hidden=!(view==='debts'&&cur);
@@ -494,7 +545,7 @@ function render(){
     $('lbl').textContent='Reste à encaisser';
     $('total').textContent=fmt(data.reduce((s,x)=>s+Math.max(0,bal(x)),0));
     setFab('Nouvelle dette',()=>openSheet('debt',''));
-    $('q').hidden=data.length<4;
+    $('q').hidden=false;
     const needle=qry.trim().toLowerCase();
     const list=[...data].filter(x=>!needle||x.name.toLowerCase().includes(needle)).sort((a,b)=>(bal(b)>0)-(bal(a)>0));
     m.innerHTML=list.length?list.map(x=>{const b=bal(x);return '<button class="card '+(b>0?'':'paid')+'" data-id="'+esc(x.id)+'"><div class="av">'+(b>0?init(x.name):ic('check'))+'</div><div class="info"><div class="nm">'+esc(x.name)+'</div><div class="sub">'+x.ops.length+' opération(s)</div></div><div class="amt">'+(b>0?fmt(b):'Soldé')+'</div></button>'}).join(''):(data.length&&needle?'<div class="empty">Aucun client ne correspond à « '+esc(qry.trim())+' ».</div>':'<div class="empty"><b>Aucune dette pour le moment</b>Touchez « Nouvelle dette » pour commencer.</div>');
@@ -1415,6 +1466,7 @@ function setView(v){
 }
 $('nd').onclick=()=>setView('debts');$('ns').onclick=()=>setView('shop');$('nr').onclick=()=>setView('ref');$('nm').onclick=()=>setView('market');
 const pimg=x=>'<div class="pimg">'+(x.image&&/^data:image\//.test(x.image)?'<img alt="" src="'+esc(x.image)+'">':ic('box'))+'</div>';
+let shTop=false,shq='';
 function renderShop(m){
   $('q').hidden=true;
   $('title').textContent=prefs.shop||'Ma boutique';
@@ -1463,7 +1515,10 @@ function renderShop(m){
     h+='<div class="row"><button class="btn sec" id="sh-sale">'+ic('receipt')+'Vendre</button><button class="btn sec" id="sh-exp">Dépense</button></div><div class="row" style="margin-top:0"><button class="btn gh" data-share="1" type="button">'+ic('share')+'Partager ma boutique</button></div>';
   }else if(shopTab==='prod'){
     h+='<div class="row" style="margin:0 0 10px"><button class="btn gh" data-share="1" type="button">'+ic('share')+'Partager ma boutique</button></div>';
-    h+=shop.produits.length?shop.produits.map(x=>{const ok=x.stock>x.seuil;return '<button class="card '+(ok?'paid':'')+'" data-pid="'+esc(x.id)+'">'+pimg(x)+'<div class="info"><div class="nm">'+esc(x.nom)+'</div><div class="sub">Vente '+fmt(x.prix)+(x.prix_achat?' · achat '+fmt(x.prix_achat):'')+'</div></div><div class="amt s '+(ok?'g':'low')+'">'+(x.stock>0?x.stock+' en stock':'Rupture')+'</div></button>'}).join(''):'<div class="empty"><b>Aucun produit</b>Touchez « Nouveau produit » pour ajouter le premier.</div>';
+    const sold={};shop.ventes.forEach(v=>{const k=v.produit_id||v.nom;sold[k]=(sold[k]||0)+Number(v.quantite||0)});const sd=x=>sold[x.id]||sold[x.nom]||0;
+    h+='<div class="row" style="margin:0 0 10px"><button class="btn '+(shTop?'':'sec')+'" id="shtop" type="button">🔥 Top vendus</button></div>';
+    const pl=shTop?[...shop.produits].sort((a,b)=>sd(b)-sd(a)):shop.produits;
+    h+=pl.length?pl.map(x=>{const ok=x.stock>x.seuil;return '<button class="card '+(ok?'paid':'')+'" data-pid="'+esc(x.id)+'">'+pimg(x)+'<div class="info"><div class="nm">'+esc(x.nom)+'</div><div class="sub">Vente '+fmt(x.prix)+(x.prix_achat?' · achat '+fmt(x.prix_achat):'')+(shTop&&sd(x)?' · 🔥 '+sd(x)+' vendu(s)':'')+'</div></div><div class="amt s '+(ok?'g':'low')+'">'+(x.stock>0?x.stock+' en stock':'Rupture')+'</div></button>'}).join(''):'<div class="empty"><b>Aucun produit</b>Touchez « Nouveau produit » pour ajouter le premier.</div>';
   }else if(shopTab==='sales'){
     const vs=shop.ventes;
     h+='<div class="sub" style="margin:0 2px 6px">Ce mois-ci : <b>'+fmt(sum(vs,v=>Number(v.total)))+'</b> · '+vs.length+' vente'+(vs.length>1?'s':'')+'</div>';
@@ -1474,7 +1529,13 @@ function renderShop(m){
     h+=ds.length?ds.map(d=>'<div class="op"><div><b class="d">− '+fmt(d.montant)+'</b><div class="sub">'+esc(d.libelle)+'</div></div><div class="sub">'+dateFr(d.created_at)+'</div></div>').join(''):'<div class="empty"><b>Aucune dépense ce mois-ci</b>Notez vos achats et charges pour voir votre vrai bénéfice.</div>';
   }
   m.innerHTML=h;
-  m.querySelectorAll('.seg [data-t]').forEach(b=>b.onclick=()=>{if(shopTab===b.dataset.t)return;vstack.push([view,shopTab]);hpush();shopTab=b.dataset.t;render()});
+  if(shopTab!=='home'){
+    m.querySelector('.seg').insertAdjacentHTML('afterend','<input class="srch" id="shq" type="search" placeholder="'+(shopTab==='prod'?'Rechercher un produit':shopTab==='sales'?'Rechercher une vente':'Rechercher une dépense')+'" autocomplete="off">');
+    const sq=$('shq'),ap=()=>{const n=shq.trim().toLowerCase();m.querySelectorAll('.card[data-pid],.op').forEach(el=>{el.style.display=!n||el.textContent.toLowerCase().includes(n)?'':'none'})};
+    sq.value=shq;sq.oninput=()=>{shq=sq.value;ap()};ap();
+  }
+  const tb=$('shtop');if(tb)tb.onclick=()=>{shTop=!shTop;render()};
+  m.querySelectorAll('.seg [data-t]').forEach(b=>b.onclick=()=>{if(shopTab===b.dataset.t)return;shq='';vstack.push([view,shopTab]);hpush();shopTab=b.dataset.t;render()});
   m.querySelectorAll('.seg [data-p]').forEach(b=>b.onclick=()=>{period=b.dataset.p;render()});
   m.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProductForm(b.dataset.pid));
   m.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const v=shop.ventes.find(x=>x.id===b.dataset.rc);if(v)sendReceipt(receiptOf(v))});
@@ -1755,18 +1816,9 @@ function renderRef(m){
 
 // ===== Paramètres et administration =====
 $('set').onclick=()=>{
-  sheet2('<h2>Paramètres</h2><label for="st">Thème</label><select id="st"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><label for="sn">Nom de ma boutique (sur les reçus)</label><input id="sn" maxlength="40" autocomplete="off" placeholder="Ma boutique"><div class="h3">Compte</div><button class="btn sec" id="mprof" type="button">Mon profil</button>'+socialHtml()+'<div class="err" id="se"></div><div class="row"><button class="btn sec" id="csv">Exporter (CSV)</button><button class="btn sec" id="imp">Importer</button></div><div class="row" style="margin-top:0"><button class="btn gh" id="ex">Copier mes données</button><button class="btn x" id="rs">Tout effacer</button></div>'+(prof.est_admin?'<div class="row" style="margin-top:0"><button class="btn gh" id="adm">'+ic('key')+'Administration</button></div>':'')+'<div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>');closeBtn();
+  sheet2('<h2>Paramètres</h2><label for="st">Thème</label><select id="st"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><label for="sn">Nom de ma boutique (sur les reçus)</label><input id="sn" maxlength="40" autocomplete="off" placeholder="Ma boutique"><div class="h3">Compte</div><button class="btn sec" id="mprof" type="button">Mon profil</button>'+(premium?'<div class="sub" style="display:flex;align-items:center;gap:8px;margin:10px 2px"><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#16a34a;color:#fff;font-size:13px">✓</span><b>'+esc(planTxt())+'</b></div>':'')+'<button class="btn sec" id="spriv" type="button" style="margin-top:8px">Politique de confidentialité</button>'+socialHtml()+'<div class="err" id="se"></div>'+(prof.est_admin?'<div class="row" style="margin-top:0"><button class="btn gh" id="adm">'+ic('key')+'Administration</button></div>':'')+'<div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>');closeBtn();
   $('st').value=prefs.theme;$('sn').value=prefs.shop||'';
-  $('csv').onclick=async()=>{try{$('se').textContent=await exportCsv()}catch(e){$('se').textContent=e&&e.name==='AbortError'?'':'Export impossible sur cet appareil.'}};
-  $('imp').onclick=()=>{
-    const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
-    i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;
-      try{const n=await importBackup(f);render();refresh();$('se').textContent=n?n+' opération(s) importée(s).':'Rien de nouveau à importer.'}
-      catch(e){$('se').textContent=e&&e.message?e.message:'Import impossible.'}};
-    i.click();
-  };
-  $('ex').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(data));$('se').textContent='Données copiées.'}catch(e){$('se').textContent='Copie impossible sur cet appareil.'}};
-  $('rs').onclick=async()=>{if(!navigator.onLine||queue.length){$('se').textContent='Il faut internet et des données synchronisées.';return}if(confirm('Effacer tous les clients et dettes ?')){const r=await sb.from('clients').delete().not('id','is',null);if(r.error){$('se').textContent='Suppression impossible.';return}data=[];cur=null;await saveAll();render();close2()}};
+  $('spriv').onclick=()=>{$('priv').style.zIndex=40;$('priv').hidden=false;$('priv').scrollTop=0};
   const ad=$('adm');if(ad)ad.onclick=openAdmin;
   $('mprof').onclick=openProfile;
   $('ok').onclick=()=>{
@@ -1782,11 +1834,11 @@ function openProfile(){
   $('cpin').onclick=openChangePin;
 }
 function openChangePin(){
-  sheet2('<h2>Changer mon code PIN</h2><label for="po">Ancien code PIN</label><input id="po" type="password" autocomplete="current-password" maxlength="32"><label for="pn">Nouveau code PIN (6 à 32 caractères)</label><input id="pn" type="password" autocomplete="new-password" maxlength="32"><label for="pc">Confirmer le nouveau code</label><input id="pc" type="password" autocomplete="new-password" maxlength="32"><div class="err" id="pe"></div><div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="pok">Enregistrer</button></div>');closeBtn();
+  sheet2('<h2>Changer mon code PIN</h2><label for="po">Ancien code PIN</label><input id="po" type="password" autocomplete="current-password" maxlength="32"><label for="pn">Nouveau code PIN (8 à 32 caractères)</label><input id="pn" type="password" autocomplete="new-password" maxlength="32"><label for="pc">Confirmer le nouveau code</label><input id="pc" type="password" autocomplete="new-password" maxlength="32"><div class="err" id="pe"></div><div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="pok">Enregistrer</button></div>');closeBtn();
   $('pok').onclick=async()=>{
     const o=$('po').value,n=$('pn').value,c=$('pc').value,e=$('pe');e.style.color='';
     if(!navigator.onLine){e.textContent='Il faut internet pour changer le code.';return}
-    if(n.length<6||n.length>32){e.textContent='Le code doit avoir entre 6 et 32 caractères.';return}
+    if(n.length<8||n.length>32){e.textContent='Le nouveau code doit avoir entre 8 et 32 caractères.';return}
     if(/^(.)\1+$/.test(n)||['123456','1234567','12345678','654321','012345','123123','112233','121212','password','motdepasse'].includes(n.toLowerCase())){e.textContent='Code trop simple. Choisissez-en un moins facile à deviner.';return}
     if(n!==c){e.textContent='Les deux nouveaux codes sont différents.';return}
     if(n===o){e.textContent='Le nouveau code doit être différent de l’ancien.';return}
@@ -1807,7 +1859,7 @@ function openChangePin(){
 const ADMIN_ERR={ADMIN_REQUIS:'Accès réservé à l’administrateur.',COMPTE_INTROUVABLE:'Aucun compte avec cet identifiant.',INTROUVABLE:'Commission introuvable ou déjà payée.'};
 const adminMsg=e=>{const m=(e&&e.message)||'';for(const k in ADMIN_ERR)if(m.includes(k))return ADMIN_ERR[k];return 'Opération impossible. Vérifiez votre connexion.'};
 async function openAdmin(){
-  sheet2('<h2>Administration</h2><div class="h3">Supprimer un utilisateur et tout son contenu</div><label for="sup">Compte (numéro ou email)</label><input id="sup" autocomplete="off"><div class="err" id="supe"></div><button class="btn x" id="supb" type="button">Supprimer définitivement</button><div class="h3">Activer un Premium (12 mois)</div><label for="ac">Compte du client (numéro ou email)</label><input id="ac" autocomplete="off" placeholder="Ex. 70123456"><label for="ap">Code parrain (facultatif)</label><input id="ap" autocomplete="off" autocapitalize="characters" placeholder="Ex. KM-7H4K2P"><div class="err" id="aerr"></div><div class="row"><button class="btn" id="aok">Activer le Premium</button></div><div class="h3">Retirer un Premium (erreur)</div><label for="rvc">Compte du client (numéro ou email)</label><input id="rvc" autocomplete="off" placeholder="Ex. 70123456"><div class="err" id="rve"></div><div class="row"><button class="btn x" id="rvb">Retirer le Premium</button></div><div class="h3">Commissions à payer</div><div id="alist"><div class="sub">Chargement…</div></div><div class="row"><button class="btn gh" id="c2">Fermer</button></div>');closeBtn();
+  sheet2('<h2>Administration</h2><div class="h3">Supprimer un utilisateur et tout son contenu</div><label for="sup">Compte (numéro ou email)</label><input id="sup" autocomplete="off"><div class="err" id="supe"></div><button class="btn x" id="supb" type="button">Supprimer définitivement</button><div class="h3">Réinitialiser le code d’un utilisateur</div><label for="rsc">Compte (numéro ou email)</label><input id="rsc" autocomplete="off"><div class="err" id="rse"></div><div id="rsr"></div><button class="btn sec" id="rsb" type="button">Générer un code temporaire</button><div class="h3">Activer un Premium (12 mois)</div><label for="ac">Compte du client (numéro ou email)</label><input id="ac" autocomplete="off" placeholder="Ex. 70123456"><label for="ap">Code parrain (facultatif)</label><input id="ap" autocomplete="off" autocapitalize="characters" placeholder="Ex. KM-7H4K2P"><div class="err" id="aerr"></div><div class="row"><button class="btn" id="aok">Activer le Premium</button></div><div class="h3">Retirer un Premium (erreur)</div><label for="rvc">Compte du client (numéro ou email)</label><input id="rvc" autocomplete="off" placeholder="Ex. 70123456"><div class="err" id="rve"></div><div class="row"><button class="btn x" id="rvb">Retirer le Premium</button></div><div class="h3">Commissions à payer</div><div id="alist"><div class="sub">Chargement…</div></div><div class="row"><button class="btn gh" id="c2">Fermer</button></div>');closeBtn();
   $('aok').onclick=async()=>{
     const compte=$('ac').value.trim();
     if(!compte){$('aerr').textContent='Entrez le compte du client.';return}
@@ -1832,6 +1884,19 @@ async function openAdmin(){
     $('rvb').disabled=false;
     if(r.error){e.textContent=adminMsg(r.error);return}
     e.style.color='var(--ok)';e.textContent='Premium retiré : le compte est repassé au plan gratuit.';$('rvc').value='';
+  };
+  $('rsb').onclick=async()=>{
+    const c=normId($('rsc').value),e=$('rse');e.style.color='';$('rsr').innerHTML='';
+    if(!c){e.textContent='Entrez le compte.';return}
+    if(!navigator.onLine){e.textContent='Il faut internet.';return}
+    if(!confirm('Réinitialiser le code de '+c+' ?\n\nSon code actuel ne fonctionnera plus. L’utilisateur peut perdre les données jamais synchronisées depuis son téléphone.'))return;
+    $('rsb').disabled=true;
+    const r=await sb.rpc('admin_reinitialiser_code',{p_email:toEmail(c)});
+    $('rsb').disabled=false;
+    if(r.error){e.textContent=/COMPTE_INTROUVABLE/.test(r.error.message)?'Aucun compte avec cet identifiant.':/INTERDIT/.test(r.error.message)?'Impossible pour un administrateur.':'Échec : '+r.error.message;return}
+    const code=r.data,dg=c.replace(/\D/g,''),num=dg.length===8?'226'+dg:dg;
+    const msg='Bonjour, voici votre code temporaire Komam : '+code+'\n\nConnectez-vous avec ce code, puis changez-le dans Paramètres → Mon profil.\n⚠️ Les ajouts jamais synchronisés depuis votre téléphone peuvent être perdus.';
+    $('rsr').innerHTML='<div class="tile" style="box-shadow:none;background:var(--bg);margin:8px 0"><div class="k">Code temporaire (à donner uniquement à cette personne)</div><div class="v" style="user-select:all">'+esc(code)+'</div></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent(msg)+'">Envoyer par WhatsApp</a>';
   };
   $('supb').onclick=async()=>{
     const c=normId($('sup').value),e=$('supe');e.style.color='';
@@ -1877,9 +1942,13 @@ function showLock(r,mode='account',user=null){
   $('lp').value='';$('lp2').value='';$('le').textContent='';
   $('lp2').hidden=!reg;$('lh').hidden=!reg;
   $('lgo').textContent=unlocking?'Déverrouiller':(reg?'Créer mon compte':'Se connecter');
-  $('ltg').textContent=unlocking?'Changer de compte':(reg?'J’ai déjà un compte':'Créer un compte');
+  $('ltg').textContent=unlocking?'Changer de compte':(reg?'J’ai déjà un compte':'Créer un compte');$('lforgot').hidden=reg;
 }
 const IDLE_MS=5*60*1000;
+const lockLeft=()=>{try{const s=JSON.parse(localStorage.getItem('ktry')||'{}');return Math.max(0,Math.ceil(((s.until||0)-Date.now())/1000))}catch(e){return 0}};
+const tryFail=()=>{try{const s=JSON.parse(localStorage.getItem('ktry')||'{}');if(Date.now()-(s.t||0)>3600000)s.n=0;s.t=Date.now();s.n=(s.n||0)+1;if(s.n>=5)s.until=Date.now()+Math.min(900,30*2**(s.n-5))*1000;localStorage.setItem('ktry',JSON.stringify(s))}catch(e){}};
+const tryOk=()=>{try{localStorage.removeItem('ktry')}catch(e){}};
+const tryMsg=w=>'Trop d’essais. Réessayez dans '+(w>=60?Math.ceil(w/60)+' min':w+' s')+'.';
 const kdb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('komam-k',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>rej(o.error);o.onsuccess=()=>{const t=o.result.transaction('k',mode),q=fn(t.objectStore('k'));t.oncomplete=()=>{o.result.close();res(q.result)};t.onerror=()=>rej(t.error)}});
 const klast=()=>+localStorage.getItem('klast')||0;
 const expired=()=>Date.now()-klast()>=IDLE_MS;
@@ -1898,12 +1967,20 @@ async function activateUser(u,pin,online){
   try{localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}))}catch(e){}
   const raw=localStorage.getItem('vault:'+u.id);
   if(raw){
-    const payload=await decryptVault(pin,JSON.parse(raw));
+    let payload;
+    try{payload=await decryptVault(pin,JSON.parse(raw))}
+    catch(x){
+      if(!online)throw x;
+      if(!confirm('Ce téléphone contient des données protégées par un ancien code.\n\nOK : les effacer et reprendre vos données depuis le serveur. Les ajouts jamais synchronisés depuis ce téléphone seront perdus.\n\nAnnuler : ne rien changer.'))throw new Error('Connexion annulée. Rien n’a été effacé.');
+      localStorage.removeItem('vault:'+u.id);
+      return await activateUser(u,pin,online);
+    }
     data=Array.isArray(payload.data)?payload.data:[];queue=Array.isArray(payload.queue)?payload.queue:[];
     prof=payload.prof&&typeof payload.prof==='object'?payload.prof:{premium:!!payload.premium};
     premium=computePremium();
     const s=payload.shop;shop=s&&Array.isArray(s.produits)&&Array.isArray(s.ventes)?{produits:s.produits,ventes:s.ventes,depenses:Array.isArray(s.depenses)?s.depenses:[]}:{produits:[],ventes:[],depenses:[]};
     refd=payload.refd&&Array.isArray(payload.refd.rows)?payload.refd:{code:'',rows:[]};
+    if(typeof pin==='string'&&vaultIter<VAULT_ITERATIONS){const k0=vaultKey,i0=vaultIter;try{await encryptVault(pin,{data,queue,premium,prof,shop,refd})}catch(x){vaultKey=k0;vaultIter=i0}}
   }else{
     if(!online)throw new Error('Première activation nécessaire : connectez-vous à Internet une fois pour protéger les données existantes.');
     // Migration des anciennes données locales en clair, sans les effacer avant vérification du coffre.
@@ -1912,14 +1989,16 @@ async function activateUser(u,pin,online){
     await encryptVault(pin,{data,queue,premium,prof,shop,refd});
     localStorage.removeItem(K('cache'));localStorage.removeItem(K('queue'));localStorage.removeItem(K('prem'));
   }
-  $('lock').hidden=true;await ksave();render();await refresh();
+  tryOk();$('lock').hidden=true;await ksave();render();await refresh();
 }
 $('lgo').onclick=async()=>{
   const id=normId($('li').value),pin=$('lp').value;
+  {const w=lockLeft();if(w>0){$('le').textContent=tryMsg(w);return}}
   if(lockMode==='unlock'&&id&&toEmail(id)!==(unlockUser?.email||'')){$('le').textContent='Pour utiliser un autre compte, touchez « Changer de compte ».';return}
   if(pin.length<6||pin.length>32){$('le').textContent='Le code secret doit avoir entre 6 et 32 caractères.';return}
   if(reg&&(/^(.)\1+$/.test(pin)||['123456','1234567','12345678','654321','012345','123123','112233','121212','password','motdepasse'].includes(pin.toLowerCase()))){$('le').textContent='Code trop simple. Choisissez-en un moins facile à deviner.';return}
   if(lockMode==='account'&&!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)||/^\+?\d{8,15}$/.test(id))){$('le').textContent='Entrez un email ou un numéro valide.';return}
+  if(reg&&pin.length<8){$('le').textContent='Choisissez un code d’au moins 8 caractères.';return}
   if(reg&&$('lp2').value!==pin){$('le').textContent='Les deux codes secrets sont différents.';return}
   $('lgo').disabled=true;$('le').textContent='';
   try{
@@ -1947,8 +2026,16 @@ $('lgo').onclick=async()=>{
     }
   }catch(e){
     const msg=e&&e.message?e.message:String(e);
+    if(/OperationError|decrypt|authenticate|incorrect/i.test(msg)&&!reg){tryFail();const w=lockLeft();if(w>0){$('le').textContent=tryMsg(w);return}}
     $('le').textContent=/OperationError|decrypt|authenticate/i.test(msg)?'Code secret incorrect ou coffre local illisible. Vérifiez votre code secret.':msg;
   }finally{$('lgo').disabled=false}
+};
+$('lforgot').onclick=()=>{
+  const num=()=>(lockMode==='unlock'?(prefs.acct||''):$('li').value).trim();
+  sheet2('<h2>Code oublié ?</h2><p>Nous ne pouvons ni lire ni retrouver votre code. L’administrateur peut vous en donner un nouveau après avoir vérifié que vous êtes bien le titulaire du compte.</p><div class="err" style="color:#b4470a;background:#fff3e8;padding:10px;border-radius:12px">⚠️ Vos données déjà synchronisées seront retrouvées. Ce qui n’a jamais été envoyé depuis ce téléphone (ajouts faits sans internet) sera perdu. Ne supprimez pas l’application avant la réinitialisation.</div><label for="fn">Votre numéro ou email</label><input id="fn" autocomplete="off"><a class="btn" id="fwa" target="_blank" rel="noopener">Demander par WhatsApp</a><button class="btn gh" id="fx" type="button">Fermer</button>');
+  const f=$('fn');f.value=num();
+  const up=()=>{$('fwa').href='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Bonjour, j’ai oublié mon code Komam. Mon compte : '+f.value.trim()+'. Merci de le réinitialiser.')};
+  f.oninput=up;up();$('fx').onclick=close2;
 };
 $('lpriv').onclick=()=>{$('priv').hidden=false;$('priv').scrollTop=0};
 $('pclose').onclick=()=>{$('priv').hidden=true};
@@ -1981,19 +2068,20 @@ let autoT=0;
 let tried='';
 async function autoLogin(){
   const id=normId($('li').value),pin=$('lp').value,k=id+'\n'+pin;
-  if(lockMode!=='account'||reg||$('lock').hidden||$('lgo').disabled||pin.length<6||k===tried||!navigator.onLine)return;
+  if(lockMode!=='account'||reg||$('lock').hidden||$('lgo').disabled||pin.length<6||k===tried||!navigator.onLine||lockLeft()>0)return;
   if(!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)||/^\+?\d{8,15}$/.test(id)))return;
   tried=k;
-  try{const r=await sb.auth.signInWithPassword({email:toEmail(id),password:pin});
+  try{const r=await sb.auth.signInWithPassword({email:toEmail(id),password:pin});if(r.error)tryFail();
     if(r.data?.session&&lockMode==='account'&&!$('lock').hidden){tried='';await activateUser(r.data.session.user,pin,true)}}catch(e){}
 }
 ['li','lp'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(autoT);autoT=setTimeout(async()=>{
   if(lockMode==='account'){autoLogin();return}
   const pin=$('lp').value;
   if(lockMode!=='unlock'||reg||!unlockUser||pin.length<6)return;
-  const raw=localStorage.getItem('vault:'+unlockUser.id);if(!raw)return;
+  const raw=localStorage.getItem('vault:'+unlockUser.id);if(!raw||lockLeft()>0)return;
   const old=vaultKey;let ok=false;
   try{await decryptVault(pin,JSON.parse(raw));ok=true}catch(e){}
+  if(!ok)tryFail();
   vaultKey=old;
   if(ok&&$('lp').value===pin&&!$('lgo').disabled)$('lgo').click();
 },lockMode==='account'?1500:600)}));
@@ -2001,6 +2089,7 @@ $('lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgo').click()});
 addEventListener('offline',()=>render());
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
+document.body.appendChild($('priv'));
 // ===== Page visiteur (navigateur seulement, jamais dans l'APK) =====
 (()=>{
   const q=new URLSearchParams(location.search);
@@ -2010,7 +2099,13 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   $('lsoc').innerHTML=socialHtml();
   $('ltel').innerHTML='Aide : <a href="https://wa.me/'+WA_NUM+'" target="_blank" rel="noopener">WhatsApp '+HELP_PHONE+'</a>';
   $('lan').textContent=new Date().getFullYear();
-  $('lgoapp').onclick=()=>{sessionStorage.setItem('land','1');el.hidden=true};
+  const go=()=>{sessionStorage.setItem('land','1');el.hidden=true};
+  ['lgoapp','lgo2','lgo3'].forEach(i=>$(i).onclick=go);
+  $('lprix').innerHTML='✅ Gratuit jusqu’à <b>'+FREE+' clients</b><br>🏪 Boutique : <b>'+TRIAL_DAYS+' jours d’essai</b><br>⭐ Premium : <b>'+fmt(PRICE)+'</b> pour 12 mois';
+  $('lfaq1').textContent='Oui pour commencer : jusqu’à '+FREE+' clients gratuits, puis un essai de '+TRIAL_DAYS+' jours pour la boutique. Premium coûte '+fmt(PRICE)+' pour 12 mois.';
+  const bar=$('lbar');el.addEventListener('scroll',()=>bar.classList.toggle('on',el.scrollTop>380),{passive:true});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:el,threshold:.15});
+  el.querySelectorAll('.rv').forEach(x=>io.observe(x));
   $('lpv').onclick=()=>{$('priv').style.zIndex=30;$('priv').hidden=false;$('priv').scrollTop=0};
 })();
 </script>
