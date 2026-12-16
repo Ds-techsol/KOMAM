@@ -1,4 +1,4 @@
-const V='komam-v29',CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+const V='komam-v32',CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
 const SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','logo.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(SHELL);try{await c.put(CDN,await fetch(CDN,{mode:'no-cors'}))}catch(x){}self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await clients.claim()})())});
