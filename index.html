@@ -158,23 +158,6 @@ main{padding:14px 14px calc(168px + env(safe-area-inset-bottom,0px))}
 #priv{position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--tx);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px 28px;text-align:left}#priv[hidden]{display:none}#priv h2{margin:0 0 10px;font-size:22px}#priv h3{margin:16px 0 4px;font-size:16px;color:var(--o700)}#priv p{margin:0 0 6px;line-height:1.5;font-size:15px}.lock .lk{background:none;border:0;color:#fff;text-decoration:underline;font:inherit}
 .hint{font-size:13px;opacity:.9;margin:0;max-width:320px;text-align:center}
 /* Réels */
-.rl{position:fixed;inset:0;background:#000;color:#fff;z-index:5;display:flex;flex-direction:column}
-.rl[hidden]{display:none}
-.rlt{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#0009,transparent)}
-.rlt button{background:none;border:0;color:#fff;padding:8px;display:grid;place-items:center}
-.rltabs{display:flex;gap:16px}.rltabs button{font-weight:700;opacity:.65;font-size:16px;padding:6px 2px;border-bottom:2px solid transparent}.rltabs button.on{opacity:1;border-color:#fff}
-.rlf{flex:1;min-height:0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain}
-.rli{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;background:#000}
-.rli video{width:100%;height:100%;object-fit:contain;background:#000}
-.rla{position:absolute;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;align-items:center}
-.rla button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
-.rla svg.i{width:30px;height:30px;filter:drop-shadow(0 1px 3px #0008)}
-.rla .liked svg{fill:#FF3B5C;stroke:#FF3B5C}
-.rlb{position:absolute;left:12px;right:72px;bottom:calc(22px + env(safe-area-inset-bottom,0px));text-shadow:0 1px 3px #000}
-.rlb .pu{font-weight:800;background:none;border:0;color:#fff;padding:0;font-size:16px}
-.rlb .fo{margin-left:8px;border:1px solid #fff;background:none;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700}
-.rlb .vw{font-size:12px;opacity:.85;margin-top:2px}
-.rlempty{color:#fff;text-align:center;padding:34vh 24px 0;opacity:.85}
 /* Marché */
 .mkbar{display:grid;gap:8px;margin:4px 0 12px}
 .mkbar .r2{display:flex;gap:8px}
@@ -277,6 +260,14 @@ details{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;text-
 #lpv{background:none;border:0;color:#bbb;text-decoration:underline;font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.fl i,.la{animation:none}.rv{opacity:1;transform:none;transition:none}}
 #ov2{z-index:30}
+#sh2 .rk{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.rok{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:50%;background:#16a34a;color:#fff;font-size:32px;font-weight:800}
+.rt{font-size:16px;opacity:.8}.ra{font-size:30px;font-weight:800;color:#EA5B0C}
+.rc{border:1px solid var(--line,#e8d9cd);border-radius:22px;padding:14px 16px;background:var(--card,#fff)}
+.rh{font-size:17px;font-weight:700;margin:2px 0 8px}.rc hr{border:0;border-top:1px solid #e8d9cd;margin:12px 0}
+.rwho{display:flex;align-items:center;gap:12px}.rav{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:#FFE3CC;color:#EA5B0C;font-weight:800;font-size:20px}
+.rr{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.rr span{opacity:.75}.rr b{text-align:right;overflow-wrap:anywhere}
+.cn{display:block;font-size:12px;opacity:.85;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -337,7 +328,6 @@ details{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;text-
 <nav class="nav" aria-label="Sections">
   <button id="nd" class="on"><span class="ni"><svg class="i"><use href="#i-users"/></svg></span>Dettes</button>
   <button id="nm"><span class="ni"><svg class="i"><use href="#i-globe"/></svg><i class="bd" id="nmb" hidden></i></span>Marché</button>
-  <button id="nv"><span class="ni"><svg class="i"><use href="#i-play"/></svg></span>Réels</button>
   <button id="ns"><span class="ni"><svg class="i"><use href="#i-store"/></svg></span>Boutique</button>
   <button id="nr"><span class="ni"><svg class="i"><use href="#i-gift"/></svg></span>Parrainage</button>
 </nav>
@@ -354,7 +344,6 @@ details{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;text-
   <div class="row"><button class="btn gh" id="cancel">Annuler</button><button class="btn" id="save">Enregistrer</button></div>
 </div></div>
 
-<div class="rl" id="rl" hidden><div class="rlt"><button id="rlx" type="button" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><div class="rltabs"><button id="rtA" type="button" class="on">Pour vous</button><button id="rtF" type="button">Abonnements</button></div><button id="rlp" type="button" aria-label="Publier une vidéo"><svg class="i"><use href="#i-plus"/></svg></button></div><div class="rlf" id="rlf"></div></div>
 <div class="ov" id="ov2"><div class="sheet" id="sh2" role="dialog" aria-modal="true"></div></div>
 <div class="lock" id="lock" hidden><span class="logo"><img src="logo.png" alt="" width="64" height="64" decoding="async"></span><h1 id="lt"></h1><p id="lsub" style="margin:0;opacity:.9"></p><input id="li" autocomplete="username" placeholder="Email ou numéro de téléphone" aria-label="Email ou numéro de téléphone"><input id="lp" type="password" maxlength="32" autocomplete="current-password" placeholder="Code secret (6 caractères min.)" aria-label="Code secret"><input id="lp2" type="password" maxlength="32" autocomplete="new-password" placeholder="Confirmer le code secret" aria-label="Confirmer le code secret" hidden><p class="hint" id="lh" hidden>Il protège vos données sur ce téléphone. Chiffres ou lettres : plus il est long, plus il est sûr (8 caractères ou plus conseillé).</p><div class="err" id="le"></div><button class="btn" id="lgo">Se connecter</button><button class="lk" id="ltg">Créer un compte</button>
 <button type="button" id="lforgot" style="background:none;border:0;color:#fff;text-decoration:underline;font:inherit;margin-top:6px">Code oublié ?</button><button class="lk" id="lpriv" type="button" style="font-size:14px;opacity:.9">Confidentialité</button>
@@ -604,7 +593,7 @@ function openSheet(t,name){
   mode=t;
   $('sh').textContent=t==='debt'?(name?'Ajouter une dette':'Nouvelle dette'):'Encaisser un paiement';
   $('fn').value=name||'';$('fn').readOnly=!!name;$('fa').value='';$('fo').value='';$('err').textContent='';
-  $('pm').hidden=t!=='pay';$('prw').hidden=t==='pay';$('arw').hidden=t==='pay';resetAud();
+  $('pm').hidden=t!=='pay';$('prw').hidden=false;document.querySelector('label[for=fo]').textContent=t==='pay'?'Produit encaissé (facultatif)':'Nom du produit';$('arw').hidden=t==='pay';resetAud();
   $('vbox').hidden=!(SR&&t==='debt');$('vh').textContent='Dites par exemple : « Awa 5000 savon ».';
   if(!$('ov').classList.contains('on'))hpush();
   $('ov').classList.add('on');
@@ -718,7 +707,7 @@ $('mic').onclick=()=>{
   try{r.start()}catch(e){rec=null;$('mic').classList.remove('rec');$('mict').textContent='Dicter la dette'}
 };
 $('save').onclick=async()=>{
-  const name=$('fn').value.trim(),a=parseInt($('fa').value,10),n=mode==='debt'?$('fo').value.trim():'';
+  const name=$('fn').value.trim(),a=parseInt($('fa').value,10),n=$('fo').value.trim();
   if(arec&&arec.state==='recording'){$('err').textContent='Arrêtez d’abord l’enregistrement vocal.';return}
   if(!name){$('err').textContent='Entrez un nom.';return}
   if(!a||a<=0){$('err').textContent='Entrez un montant supérieur à 0.';return}
@@ -756,7 +745,6 @@ addEventListener('popstate',()=>{
   if(!$('lock').hidden)return;
   if($('ov2').classList.contains('on')){close2('pop');return}
   if($('ov').classList.contains('on')){close('pop');return}
-  if(!$('rl').hidden){closeReels('pop');return}
   if(cur){cur=null;render();return}
   const b=vstack.pop();
   if(b){[view,shopTab]=b;render();scrollTo(0,0);if(view==='shop')loadShop();if(view==='ref')loadRef();if(view==='market')loadMarket()}
@@ -1106,8 +1094,8 @@ function openCmdAdmin(){
     return '<div class="card" style="display:block"><div class="nm">'+esc(c.titre)+' · '+fmt(c.prix)+'</div><div class="sub">'+esc(MK_STAT[c.statut])+'</div><div class="sub">Acheteur : '+esc(c.acheteur_compte||'?')+'</div><div class="sub">Vendeur : '+esc(c.vendeur_tel)+(wa?' · <a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>'+
       (c.ref_paiement?'<div class="sub">Réf. '+esc(c.moyen||'')+' '+esc(c.ref_paiement)+'</div>':'')+(c.motif_litige?'<div class="sub">Motif : '+esc(c.motif_litige)+'</div>':'')+'<div class="row">'+b+(c.annonce_id?'<button class="btn gh" data-ch="'+esc(c.id)+'" type="button">Voir le chat</button>':'')+'</div></div>';
   };
-  sheet2('<h2>Administration</h2>'+admAnn()+'<div class="h3">Vidéos à valider</div><div id="admvd" class="sub">Chargement…</div><div class="h3">Vidéos signalées</div><div id="admrl" class="sub">Chargement…</div>'+admAcc()+(l.length?l.map(row).join(''):'<p class="sub">Rien à traiter pour le moment.</p>')+'<div class="err" id="cmerr"></div><div class="row"><button class="btn gh" id="c2">Fermer</button></div>');
-  closeBtn();bindAdmAcc();bindAdmAnn();loadAdmVid();loadAdmRl();
+  sheet2('<h2>Administration</h2>'+admAnn()+''+admAcc()+(l.length?l.map(row).join(''):'<p class="sub">Rien à traiter pour le moment.</p>')+'<div class="err" id="cmerr"></div><div class="row"><button class="btn gh" id="c2">Fermer</button></div>');
+  closeBtn();bindAdmAcc();bindAdmAnn();
   $('sh2').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const c=cmds.find(x=>x.id===b.dataset.ch);if(c)openChat(c.annonce_id,c.acheteur_id,c.titre,openCmdAdmin)});
   $('sh2').querySelectorAll('[data-ca]').forEach(b=>b.onclick=async()=>{
     if(!confirm('Confirmer cette action ?'))return;
@@ -1154,12 +1142,16 @@ function bindAdmAcc(){
 // ===== Chat acheteur-vendeur (par annonce) =====
 MK_ERR.MESSAGE_INVALIDE='Message vide ou trop long (500 caractères maximum).';
 let chTimer=0;
+const unames={};
+async function chNames(rows){const ids=[...new Set(rows.map(m=>m.expediteur_id))].filter(i=>i&&!(i in unames));if(!ids.length)return;ids.forEach(i=>unames[i]='');try{const r=await sb.rpc('noms_utilisateurs',{p_ids:ids});if(!r.error)(r.data||[]).forEach(x=>{unames[x.id]=x.nom||''})}catch(e){}}
+const cbBody=t=>{const m=/^\[img\](https:\/\/\S+)$/.exec(t||'');return m?'<img src="'+esc(m[1])+'" alt="Photo" loading="lazy" style="max-width:100%;border-radius:12px;display:block">':esc(t)};
+const prevTxt=t=>/^\[img\]/.test(t||'')?'📷 Photo':(t||'');
 const chTime=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function openChat(annonceId,acheteurId,titre,back){
   if(!annonceId)return;
   const ro=back===openCmdAdmin;
   sheet2('<h2>'+esc(titre)+'</h2><p class="sub" style="margin:0">Ne payez jamais en dehors de Komam et ne partagez jamais votre code PIN.</p><div class="chat" id="chmsgs"><div class="sub">Chargement…</div></div><div class="err" id="cherr"></div>'+
-    (ro?'':'<div class="row"><input id="chtxt" maxlength="500" autocomplete="off" placeholder="Votre message" style="flex:1"><button class="btn" id="chsend" type="button">Envoyer</button></div>')+
+    (ro?'':'<div class="row"><input id="chtxt" maxlength="500" autocomplete="off" placeholder="Votre message" style="flex:1"><button class="btn sec" id="chph" type="button" aria-label="Ajouter une photo" style="flex:none">📷</button><input id="chfile" type="file" accept="image/*,.heic,.heif" hidden><button class="btn" id="chsend" type="button">Envoyer</button></div>')+
     '<div class="row"><button class="btn gh" id="chback" type="button">Retour</button></div>');
   $('chback').onclick=()=>{clearInterval(chTimer);(back||openMsgs)()};
   let last='';
@@ -1169,8 +1161,9 @@ function openChat(annonceId,acheteurId,titre,back){
     const box=$('chmsgs');if(r.error||!box)return;
     const key=r.data.length+':'+(r.data.length?r.data[r.data.length-1].id:'');
     if(key===last)return;last=key;
+    await chNames(r.data);
     const down=!box.dataset.init||box.scrollHeight-box.scrollTop-box.clientHeight<60;box.dataset.init='1';
-    box.innerHTML=r.data.length?r.data.map(m=>'<div class="cb '+(m.expediteur_id===me.id?'me':'th')+'">'+esc(m.texte)+'<time>'+chTime(m.created_at)+'</time></div>').join(''):'<div class="sub">Aucun message pour le moment.'+(ro?'':' Écrivez le premier.')+'</div>';
+    box.innerHTML=r.data.length?r.data.map(m=>'<div class="cb '+(m.expediteur_id===me.id?'me':'th')+'"><b class="cn">'+(unames[m.expediteur_id]?'@'+esc(unames[m.expediteur_id]):(m.expediteur_id===me.id?'Moi':'Utilisateur'))+'</b>'+cbBody(m.texte)+'<time>'+chTime(m.created_at)+'</time></div>').join(''):'<div class="sub">Aucun message pour le moment.'+(ro?'':' Écrivez le premier.')+'</div>';
     if(down)box.scrollTop=box.scrollHeight;
     mkMarkSeen(annonceId,acheteurId,r.data);
   };
@@ -1183,6 +1176,14 @@ function openChat(annonceId,acheteurId,titre,back){
       if(r.error){$('cherr').textContent=mkMsg(r.error);return}
       $('cherr').textContent='';$('chtxt').value='';await load();
     };
+    $('chph').onclick=()=>$('chfile').click();
+    $('chfile').onchange=async()=>{const f=$('chfile').files[0];$('chfile').value='';if(!f)return;$('chph').disabled=true;$('cherr').textContent='';
+      try{const blob=await mkPhoto(f),path=me.id+'/chat-'+Date.now()+'.jpg';
+        const up=await sb.storage.from('annonces').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+        const url=sb.storage.from('annonces').getPublicUrl(path).data.publicUrl;
+        const r=await sb.rpc('message_envoyer',{p_annonce:annonceId,p_acheteur:acheteurId,p_texte:'[img]'+url});if(r.error)throw r.error;await load()}
+      catch(x){if($('cherr'))$('cherr').textContent=/^IMG:/.test(x.message||'')?x.message.slice(4):'Envoi de la photo impossible.'}
+      if($('chph'))$('chph').disabled=false};
     $('chsend').onclick=send;$('chtxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};
   }
   load();clearInterval(chTimer);
@@ -1194,7 +1195,7 @@ async function openMsgs(){
   if(r.error){sheet2('<h2>Messages</h2><p class="sub">Impossible de charger les messages. Vérifiez votre connexion.</p><div class="row"><button class="btn gh" id="c2" type="button">Fermer</button></div>');closeBtn();return}
   const seen={},l=[];
   r.data.forEach(m=>{if(!m.annonce_id||(m.acheteur_id!==me.id&&m.vendeur_id!==me.id))return;const k=m.annonce_id+m.acheteur_id;if(!seen[k]){seen[k]=1;l.push(m)}});
-  sheet2('<h2>Messages</h2>'+(l.length?l.map((m,i)=>'<button class="card" data-i="'+i+'"><div class="av">'+ic('chat')+'</div><div class="info"><div class="nm">'+esc(m.titre)+'</div><div class="sub">'+(m.acheteur_id===me.id?'Vendeur':'Acheteur')+' · '+esc(m.texte.slice(0,40))+'</div></div></button>').join(''):'<p class="sub">Aucune conversation. Appuyez sur « Discuter » sur une annonce.</p>')+'<div class="row"><button class="btn gh" id="c2" type="button">Fermer</button></div>');
+  sheet2('<h2>Messages</h2>'+(l.length?l.map((m,i)=>'<button class="card" data-i="'+i+'"><div class="av">'+ic('chat')+'</div><div class="info"><div class="nm">'+esc(m.titre)+'</div><div class="sub">'+(m.acheteur_id===me.id?'Vendeur':'Acheteur')+' · '+esc(prevTxt(m.texte).slice(0,40))+'</div></div></button>').join(''):'<p class="sub">Aucune conversation. Appuyez sur « Discuter » sur une annonce.</p>')+'<div class="row"><button class="btn gh" id="c2" type="button">Fermer</button></div>');
   closeBtn();
   $('sh2').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const m=l[b.dataset.i];openChat(m.annonce_id,m.acheteur_id,m.titre)});
 }
@@ -1231,7 +1232,7 @@ async function notifPoll(){
   const r=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(100);
   if(!r.error)notif.msgs=r.data||[];
   await loadCmds();
-  if(prof.est_admin){const q=await sb.from('annonces').select('id',{count:'exact',head:true}).eq('statut','en_attente');if(!q.error)notif.pend=q.count||0;const qv=await sb.from('reels').select('id',{count:'exact',head:true}).eq('statut','en_attente');if(!qv.error)notif.pendV=qv.count||0}
+  if(prof.est_admin){const q=await sb.from('annonces').select('id',{count:'exact',head:true}).eq('statut','en_attente');if(!q.error)notif.pend=q.count||0;}
   const n=nTotal();
   if(notif.cnt>=0&&n>notif.cnt&&document.hidden)mkNotify('Vous avez du nouveau sur le Marché.');
   notif.cnt=n;mkBadge();
@@ -1251,160 +1252,6 @@ function bindAdmAnn(){
     await loadMarket();openCmdAdmin();
   });
 }
-// ===== Réels : vidéos de 15 à 30 secondes =====
-const RL_MAX=40*1024*1024,RL_MIN_S=15,RL_MAX_S=30;
-Object.assign(MK_ERR,{PSEUDO_INVALIDE:'Pseudo invalide : 3 à 20 caractères (minuscules, chiffres, _ ou .).',PSEUDO_PRIS:'Ce pseudo est déjà pris.',CREATEUR_REQUIS:'Créez d’abord votre profil créateur.',VIDEO_INVALIDE:'Vidéo invalide (15 à 30 secondes).'});
-let rl={tab:'all',rows:[],likes:new Set(),follows:new Set(),muted:true,seen:new Set(),io:null,focus:new URLSearchParams(location.search).get('reel')};
-const rlDuration=f=>new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(f);v.preload='metadata';v.onloadedmetadata=()=>{URL.revokeObjectURL(u);isFinite(v.duration)?res(v.duration):rej(new Error('VIDEO_INVALIDE'))};v.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('VIDEO_INVALIDE'))};v.src=u});
-const setTabs=()=>{$('rtA').classList.toggle('on',rl.tab==='all');$('rtF').classList.toggle('on',rl.tab==='fol')};
-function relabelFollows(){$('rlf').querySelectorAll('.rli').forEach(i=>{const r=rl.rows.find(z=>z.id===i.dataset.id),b=i.querySelector('[data-a=fol]');if(b&&r)b.textContent=rl.follows.has(r.user_id)?'Abonné':'S’abonner'})}
-function openReels(){if(!me)return;if($('rl').hidden)hpush();$('rl').hidden=false;document.body.style.overflow='hidden';setTabs();loadReels()}
-function closeReels(e){
-  if(!$('rl').hidden&&e!=='pop')hback();
-  if(rl.io)rl.io.disconnect();
-  $('rlf').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});
-  $('rlf').innerHTML='';$('rl').hidden=true;document.body.style.overflow='';
-}
-async function loadReels(){
-  const f=$('rlf');f.innerHTML='<div class="rlempty">Chargement…</div>';
-  if(!navigator.onLine){f.innerHTML='<div class="rlempty">Les réels demandent internet.</div>';return}
-  const fr=await sb.from('abonnements').select('createur_id').eq('suiveur_id',me.id);
-  rl.follows=new Set((fr.data||[]).map(x=>x.createur_id));
-  let q=sb.from('reels').select('*').eq('statut','publie').order('created_at',{ascending:false}).limit(30);
-  if(rl.tab==='fol'){
-    if(!rl.follows.size){f.innerHTML='<div class="rlempty">Vous ne suivez encore personne.<br>Allez dans « Pour vous » et abonnez-vous à des créateurs.</div>';return}
-    q=q.in('user_id',[...rl.follows]);
-  }
-  const r=await q;
-  if(r.error){f.innerHTML='<div class="rlempty">Impossible de charger les vidéos. Vérifiez votre connexion.</div>';return}
-  let rows=r.data||[];
-  if(rl.focus&&rl.tab==='all'){const o=await sb.from('reels').select('*').eq('id',rl.focus).eq('statut','publie').maybeSingle();if(o.data)rows=[o.data,...rows.filter(x=>x.id!==rl.focus)];rl.focus=null}
-  rl.rows=rows;
-  const lk=rows.length?await sb.from('reel_likes').select('reel_id').eq('user_id',me.id).in('reel_id',rows.map(x=>x.id)):{data:[]};
-  rl.likes=new Set((lk.data||[]).map(x=>x.reel_id));
-  renderReels();
-}
-function renderReels(){
-  const f=$('rlf');if(rl.io)rl.io.disconnect();
-  if(!rl.rows.length){f.innerHTML='<div class="rlempty">Aucune vidéo pour le moment.<br>Soyez le premier à publier avec le bouton +.</div>';return}
-  f.innerHTML=rl.rows.map(r=>'<div class="rli" data-id="'+esc(r.id)+'"><video playsinline loop muted preload="none" data-src="'+esc(r.video_url)+'"></video><div class="rla"><button data-a="like" type="button" class="'+(rl.likes.has(r.id)?'liked':'')+'" aria-label="J’aime">'+ic('heart')+'<span>'+r.likes+'</span></button><button data-a="com" type="button" aria-label="Commentaires">'+ic('chat')+'<span>'+r.commentaires+'</span></button><button data-a="share" type="button" aria-label="Partager">'+ic('share')+'<span>'+r.partages+'</span></button><button data-a="mute" type="button" aria-label="Son">'+ic(rl.muted?'mute':'vol')+'</button>'+(r.user_id===me.id||prof.est_admin?'<button data-a="del" type="button" aria-label="Supprimer">'+ic('trash')+'</button>':'<button data-a="rep" type="button" aria-label="Signaler">'+ic('flag')+'</button>')+'</div><div class="rlb"><button class="pu" data-a="user" type="button">@'+esc(r.pseudo)+'</button>'+(r.user_id!==me.id?'<button class="fo" data-a="fol" type="button">'+(rl.follows.has(r.user_id)?'Abonné':'S’abonner')+'</button>':'')+'<div>'+esc(r.legende||'')+'</div><div class="vw">'+r.vues+' vue'+(r.vues>1?'s':'')+'</div></div></div>').join('');
-  rl.io=new IntersectionObserver(es=>es.forEach(en=>{
-    const v=en.target.querySelector('video');
-    if(en.isIntersecting&&en.intersectionRatio>=.6){
-      if(!v.src)v.src=v.dataset.src;
-      v.muted=rl.muted;v.play().catch(()=>{});
-      const nx=en.target.nextElementSibling;if(nx){const nv=nx.querySelector('video');if(nv&&!nv.src){nv.preload='metadata';nv.src=nv.dataset.src}}
-      const id=en.target.dataset.id,r=rl.rows.find(x=>x.id===id);
-      if(r&&!rl.seen.has(id)){rl.seen.add(id);sb.rpc('reel_vue',{p_id:id});r.vues++;en.target.querySelector('.vw').textContent=r.vues+' vue'+(r.vues>1?'s':'')}
-    }else v.pause();
-  }),{root:f,threshold:[0,.6]});
-  f.querySelectorAll('.rli').forEach(x=>rl.io.observe(x));
-}
-$('rlf').addEventListener('click',async e=>{
-  const it=e.target.closest('.rli');if(!it)return;
-  const r=rl.rows.find(x=>x.id===it.dataset.id);if(!r)return;
-  const b=e.target.closest('[data-a]');
-  if(!b){const v=it.querySelector('video');if(e.target===v)v.paused?v.play().catch(()=>{}):v.pause();return}
-  const a=b.dataset.a;
-  if(a==='like'){
-    const on=!rl.likes.has(r.id);on?rl.likes.add(r.id):rl.likes.delete(r.id);r.likes+=on?1:-1;
-    b.classList.toggle('liked',on);b.querySelector('span').textContent=r.likes;
-    const x=await sb.rpc('reel_like',{p_id:r.id});
-    if(x.error){on?rl.likes.delete(r.id):rl.likes.add(r.id);r.likes+=on?-1:1;b.classList.toggle('liked',!on);b.querySelector('span').textContent=r.likes}
-  }else if(a==='com')openComments(r);
-  else if(a==='share'){
-    const url=SITE+'?reel='+r.id;
-    try{if(navigator.share)await navigator.share({title:'Komam',text:r.legende||'Regarde cette vidéo sur Komam',url});else{await navigator.clipboard.writeText(url);alert('Lien copié.')}}catch(x){return}
-    sb.rpc('reel_partage',{p_id:r.id});r.partages++;b.querySelector('span').textContent=r.partages;
-  }else if(a==='mute'){
-    rl.muted=!rl.muted;$('rlf').querySelectorAll('video').forEach(v=>v.muted=rl.muted);
-    $('rlf').querySelectorAll('[data-a=mute]').forEach(x=>x.innerHTML=ic(rl.muted?'mute':'vol'));
-  }else if(a==='user')openCreator(r.user_id,r.pseudo);
-  else if(a==='fol'){const x=await sb.rpc('reel_suivre',{p_createur:r.user_id});if(!x.error){x.data?rl.follows.add(r.user_id):rl.follows.delete(r.user_id);relabelFollows()}}
-  else if(a==='rep'){const m=prompt('Pourquoi signalez-vous cette vidéo ?');if(m===null)return;const x=await sb.rpc('reel_signaler',{p_id:r.id,p_motif:(m||'').slice(0,200)});alert(x.error?'Signalement impossible.':'Merci, la vidéo sera examinée.')}
-  else if(a==='del'){if(!confirm('Supprimer cette vidéo ?'))return;await rlDelete(r);rl.rows=rl.rows.filter(x=>x.id!==r.id);renderReels()}
-});
-async function rlDelete(r){
-  const d=await sb.from('reels').delete().eq('id',r.id);
-  if(d.error){alert('Suppression impossible.');return false}
-  const p=(r.video_url||'').split('/reels/')[1];if(p){try{await sb.storage.from('reels').remove([decodeURIComponent(p)])}catch(e){}}
-  return true;
-}
-async function openComments(r){
-  sheet2('<h2>Commentaires</h2><div class="chat" id="rcl"><div class="sub">Chargement…</div></div><div class="err" id="rcerr"></div><div class="row"><input id="rct" maxlength="200" autocomplete="off" placeholder="Ajouter un commentaire" style="flex:1"><button class="btn" id="rcs" type="button">Envoyer</button></div><div class="row"><button class="btn gh" id="c2" type="button">Fermer</button></div>');closeBtn();
-  const load=async()=>{const x=await sb.from('reel_commentaires').select('*').eq('reel_id',r.id).order('created_at',{ascending:false}).limit(100);const box=$('rcl');if(!box)return;box.innerHTML=x.data&&x.data.length?x.data.map(c=>'<div class="cb th"><b>@'+esc(c.pseudo)+'</b><br>'+esc(c.texte)+'<time>'+chTime(c.created_at)+'</time></div>').join(''):'<div class="sub">Aucun commentaire. Soyez le premier.</div>'};
-  const send=async()=>{
-    const t=$('rct').value.trim();if(!t)return;$('rcs').disabled=true;
-    const x=await sb.rpc('reel_commenter',{p_id:r.id,p_texte:t});
-    if(!$('rcs'))return;$('rcs').disabled=false;
-    if(x.error){$('rcerr').textContent=mkMsg(x.error);return}
-    $('rcerr').textContent='';$('rct').value='';r.commentaires++;
-    const n=document.querySelector('.rli[data-id="'+r.id+'"] [data-a=com] span');if(n)n.textContent=r.commentaires;load();
-  };
-  $('rcs').onclick=send;$('rct').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};load();
-}
-async function openCreator(uid,pseudo){
-  sheet2('<h2>@'+esc(pseudo)+'</h2><p class="sub" id="rcst">Chargement…</p><div class="err" id="rcerr"></div><div class="row" style="flex-direction:column"><button class="btn" id="rcf" type="button" hidden></button><button class="btn gh" id="c2" type="button">Fermer</button></div>');closeBtn();
-  const [a,v]=await Promise.all([sb.from('abonnements').select('*',{count:'exact',head:true}).eq('createur_id',uid),sb.from('reels').select('vues',{count:'exact'}).eq('user_id',uid)]);
-  if(!$('rcst'))return;
-  const na=a.count||0,nv=v.count||0,vues=(v.data||[]).reduce((t,x)=>t+(x.vues||0),0);
-  $('rcst').textContent=na+' abonné'+(na>1?'s':'')+' · '+nv+' vidéo'+(nv>1?'s':'')+' · '+vues+' vue'+(vues>1?'s':'');
-  if(uid!==me.id){
-    const b=$('rcf');b.hidden=false;const set=()=>{b.textContent=rl.follows.has(uid)?'Se désabonner':'S’abonner'};set();
-    b.onclick=async()=>{b.disabled=true;const x=await sb.rpc('reel_suivre',{p_createur:uid});b.disabled=false;if(x.error){$('rcerr').textContent=mkMsg(x.error);return}x.data?rl.follows.add(uid):rl.follows.delete(uid);set();relabelFollows()};
-  }
-}
-async function openReelPublish(){
-  if(!navigator.onLine){alert('Publier une vidéo demande internet.');return}
-  const c=await sb.from('createurs').select('pseudo').eq('user_id',me.id).maybeSingle();
-  const pseudo=c.data&&c.data.pseudo;
-  sheet2('<h2>Publier un réel</h2><p class="sub" style="margin:0">Vidéo de 15 à 30 secondes, 40 Mo maximum. Gratuit pour tous.</p>'+
-    (pseudo?'<p class="sub">Publié en tant que <b>@'+esc(pseudo)+'</b></p>':'<label for="rpseudo">Choisissez votre pseudo créateur</label><input id="rpseudo" maxlength="20" autocomplete="off" placeholder="ex. awa_mode">')+
-    '<label for="rvid">Vidéo</label><input id="rvid" type="file" accept="video/*"><label for="rleg">Légende (facultatif)</label><input id="rleg" maxlength="150" autocomplete="off"><div class="err" id="rperr"></div><div class="row"><button class="btn gh" id="rcancel" type="button">Annuler</button><button class="btn" id="rgo" type="button">Publier</button></div>');
-  $('rcancel').onclick=close2;
-  $('rgo').onclick=async()=>{
-    const err=$('rperr'),b=$('rgo');err.textContent='';
-    const f=$('rvid').files[0];
-    if(!f){err.textContent='Choisissez une vidéo.';return}
-    if(f.size>RL_MAX){err.textContent='Vidéo trop lourde (40 Mo maximum). Filmez en qualité plus basse (720p).';return}
-    b.disabled=true;b.textContent='Vérification…';
-    try{
-      const dur=await rlDuration(f);
-      if(dur>RL_MAX_S+.5){err.textContent='Vidéo trop longue : '+RL_MAX_S+' secondes maximum (la vôtre : '+Math.round(dur)+' s). Raccourcissez-la puis réessayez.';b.disabled=false;b.textContent='Publier';return}
-      if(dur<RL_MIN_S-.5){err.textContent='Vidéo trop courte : '+RL_MIN_S+' secondes minimum (la vôtre : '+Math.round(dur)+' s).';b.disabled=false;b.textContent='Publier';return}
-      if(!pseudo){const x=await sb.rpc('createur_creer',{p_pseudo:$('rpseudo').value.trim().toLowerCase()});if(x.error)throw x.error}
-      b.textContent='Envoi… patientez';
-      const path=me.id+'/'+Date.now()+'.'+(/webm/.test(f.type)?'webm':/quicktime/.test(f.type)?'mov':'mp4');
-      const up=await sb.storage.from('reels').upload(path,f,{contentType:f.type||'video/mp4'});
-      if(up.error)throw up.error;
-      const url=sb.storage.from('reels').getPublicUrl(path).data.publicUrl;
-      const r=await sb.rpc('reel_publier',{p_url:url,p_legende:$('rleg').value.trim(),p_duree:Math.min(RL_MAX_S,Math.max(RL_MIN_S,Math.round(dur)))});
-      if(r.error){try{await sb.storage.from('reels').remove([path])}catch(e){}throw r.error}
-      close2();rl.tab='all';setTabs();loadReels();alert('Vidéo envoyée ! Elle sera visible par tous après validation par Komam.');
-    }catch(x){err.textContent=/size|exceed|too large|payload/i.test((x&&x.message)||'')?'Vidéo trop lourde pour le serveur.':mkMsg(x);b.disabled=false;b.textContent='Publier'}
-  };
-}
-$('nv').onclick=openReels;$('rlx').onclick=closeReels;$('rlp').onclick=openReelPublish;
-$('rtA').onclick=()=>{rl.tab='all';setTabs();loadReels()};$('rtF').onclick=()=>{rl.tab='fol';setTabs();loadReels()};
-const rlDeep=setInterval(()=>{if(!rl.focus){clearInterval(rlDeep);return}if(me&&vaultKey&&$('lock').hidden){clearInterval(rlDeep);openReels()}},1000);
-async function loadAdmVid(){
-  const r=await sb.from('reels').select('*').eq('statut','en_attente').order('created_at',{ascending:true}).limit(20),box=$('admvd');if(!box)return;
-  notif.pendV=r.data?r.data.length:0;mkBadge();
-  if(r.error||!r.data||!r.data.length){box.textContent='Aucune vidéo en attente.';return}
-  box.innerHTML=r.data.map(v=>'<div class="card" style="display:block"><div class="nm">@'+esc(v.pseudo)+' · '+v.duree+' s</div><div class="sub">'+esc(v.legende||'')+'</div><video controls playsinline preload="none" src="'+esc(v.video_url)+'" style="width:100%;max-height:40vh;border-radius:10px;background:#000;margin:6px 0"></video><div class="row"><button class="btn sec" data-vm="'+esc(v.id)+'" type="button">Publier</button><button class="btn x" data-vx="'+esc(v.id)+'" type="button">Refuser</button></div></div>').join('');
-  box.querySelectorAll('[data-vm]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await sb.rpc('reel_moderer',{p_id:b.dataset.vm,p_statut:'publie'});if(x.error){alert(mkMsg(x.error));b.disabled=false;return}loadAdmVid()});
-  box.querySelectorAll('[data-vx]').forEach(b=>b.onclick=async()=>{const v=r.data.find(x=>x.id===b.dataset.vx);if(!v||!confirm('Refuser et supprimer cette vidéo ?'))return;if(await rlDelete(v))loadAdmVid()});
-}
-async function loadAdmRl(){
-  const s=await sb.from('reel_signalements').select('reel_id,motif'),box=$('admrl');if(!box)return;
-  if(s.error||!s.data||!s.data.length){box.textContent='Aucune vidéo signalée.';return}
-  const r=await sb.from('reels').select('*').in('id',[...new Set(s.data.map(x=>x.reel_id))]);
-  if(!$('admrl'))return;
-  const rows=r.data||[];
-  box.innerHTML=rows.map(v=>{const m=s.data.filter(x=>x.reel_id===v.id);return '<div class="card" style="display:block"><div class="nm">@'+esc(v.pseudo)+' · '+m.length+' signalement'+(m.length>1?'s':'')+'</div><div class="sub">'+esc(v.legende||'')+'</div><div class="sub">'+esc(m.map(x=>x.motif).filter(Boolean).join(' / '))+'</div><div class="row"><a class="btn sec" href="'+esc(v.video_url)+'" target="_blank" rel="noopener">Voir</a><button class="btn x" data-rd="'+esc(v.id)+'" type="button">Supprimer</button></div></div>'}).join('')||'Aucune vidéo signalée.';
-  box.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{const v=rows.find(x=>x.id===b.dataset.rd);if(!v||!confirm('Supprimer cette vidéo ?'))return;if(await rlDelete(v))loadAdmRl()});
-}
-
 // ===== Infos et nouveautés (publiées par l'admin) =====
 let infos=[],infosInit=false,infosT=0;
 const iSeenKey=()=>K('infosSeen'),iCacheKey=()=>K('infosCache');
@@ -1548,7 +1395,7 @@ function renderShop(m){
   m.querySelectorAll('.seg [data-t]').forEach(b=>b.onclick=()=>{if(shopTab===b.dataset.t)return;shq='';vstack.push([view,shopTab]);hpush();shopTab=b.dataset.t;render()});
   m.querySelectorAll('.seg [data-p]').forEach(b=>b.onclick=()=>{period=b.dataset.p;render()});
   m.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProductForm(b.dataset.pid));
-  m.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const v=shop.ventes.find(x=>x.id===b.dataset.rc);if(v)sendReceipt(receiptOf(v))});
+  m.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const v=shop.ventes.find(x=>x.id===b.dataset.rc);if(v)showReceipt(receiptOf(v))});
   const s1=$('sh-sale');if(s1)s1.onclick=openSale;const s2=$('sh-exp');if(s2)s2.onclick=openExpense;
   m.querySelectorAll('[data-share]').forEach(b=>b.onclick=openShare);
 }
@@ -1598,7 +1445,14 @@ async function sharePdf(r){
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
 function showReceipt(r){
-  sheet2('<h2>Vente enregistrée</h2>'+(r.ref?'<div class="sub" style="margin:-4px 0 10px">Reçu N° '+esc(r.ref)+' · non modifiable</div>':'')+'<div class="tile" style="box-shadow:none;background:var(--bg)"><div class="k">'+r.q+' × '+esc(r.nom)+'</div><div class="v">'+fmt(r.tot)+'</div>'+(r.reste>0?'<div class="sub">Payé '+fmt(r.pay)+' · reste <b>'+fmt(r.reste)+'</b> ajouté aux dettes de '+esc(r.client)+'</div>':'<div class="sub">Payé en totalité</div>')+'</div><div class="row" style="flex-direction:column"><button class="btn wa" id="rcw">'+ic('chat')+'Envoyer le reçu (PDF)</button><button class="btn gh" id="c2">Terminer</button></div>');closeBtn();
+  const dt=new Date(r.d),ini=(r.client||'V').trim().slice(0,2).toUpperCase(),tm=dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+    row=(k,v)=>'<div class="rr"><span>'+k+'</span><b>'+v+'</b></div>';
+  sheet2('<div class="rk"><span class="rok">✓</span><div><div class="rt">Vente enregistrée</div><div class="ra">'+fmt(r.tot)+'</div></div></div>'+
+    '<div class="rc"><div class="rh">Vendu à</div><div class="rwho"><span class="rav">'+esc(ini)+'</span><div><b>'+esc(r.client||'Client comptoir')+'</b><div class="sub">'+esc(prefs.shop||'Ma boutique')+(prof&&prof.username?' · @'+esc(prof.username):'')+'</div></div></div><hr>'+
+    row('Référence',esc(r.ref||'—'))+row('Date',dateFr(dt)+' '+tm)+row('Type','Vente boutique')+row('Produit',esc(r.nom))+row('Quantité',esc(r.q))+row('Prix unitaire',fmt(r.px))+
+    '<hr><div class="rh">Résumé du paiement</div>'+row('Total',fmt(r.tot))+row('Payé',fmt(r.pay))+(r.reste>0?row('Reste à payer','<span style="color:#c0392b">'+fmt(r.reste)+'</span>'):'')+
+    '<div class="sub" style="margin-top:10px">'+(r.reste>0?'Le reste est ajouté aux dettes de '+esc(r.client)+'. ':'')+'Reçu non modifiable · KOMAM</div></div>'+
+    '<div class="row" style="flex-direction:column"><button class="btn wa" id="rcw">'+ic('chat')+'Envoyer le reçu (PDF)</button><button class="btn gh" id="c2">Terminer</button></div>');closeBtn();
   $('rcw').onclick=()=>sendReceipt(r);
 }
 function openSale(){
@@ -1872,8 +1726,14 @@ function openProfile(){
   const acc=prefs.acct||'',isMail=acc.includes('@');
   const act=premium?(prof.premium_until?'Premium jusqu’au '+dateFr(prof.premium_until):'Premium à vie'):'Plan gratuit';
   sheet2('<h2>Mon profil</h2><div class="tile" style="box-shadow:none;background:var(--bg)"><div class="k">'+(isMail?'Email enregistré':'Numéro enregistré')+'</div><div class="v" style="font-size:22px;word-break:break-all">'+esc(acc||'—')+'</div><div class="sub">'+esc(act)+'</div></div>'+
-    '<div class="h3">Sécurité</div><button class="btn sec" id="cpin" type="button" style="width:100%">Changer mon code PIN</button><div class="row"><button class="btn gh" id="c2">Fermer</button></div>');closeBtn();
+    '<div class="h3">Nom d’utilisateur</div><div class="sub" style="margin:-4px 2px 6px">Affiché dans vos messages. 3 à 20 caractères : lettres, chiffres ou _.</div><div class="row" style="margin-top:4px"><input id="un" maxlength="20" autocomplete="off" placeholder="ex. awa_boutique" value="'+esc((prof&&prof.username)||'')+'" style="flex:1"><button class="btn sec" id="unb" type="button" style="flex:none">Enregistrer</button></div><div class="err" id="une"></div><div class="h3">Sécurité</div><button class="btn sec" id="cpin" type="button" style="width:100%">Changer mon code PIN</button><div class="row"><button class="btn gh" id="c2">Fermer</button></div>');closeBtn();
   $('cpin').onclick=openChangePin;
+  $('unb').onclick=async()=>{const e=$('une'),v=$('un').value.trim().toLowerCase();e.style.color='';
+    if(!/^[a-z0-9_]{3,20}$/.test(v)){e.textContent='3 à 20 caractères : lettres, chiffres ou _.';return}
+    if(!navigator.onLine){e.textContent='Il faut internet.';return}
+    $('unb').disabled=true;const r=await sb.rpc('definir_nom_utilisateur',{p_nom:v});$('unb').disabled=false;
+    if(r.error){e.textContent=/NOM_PRIS/.test(r.error.message)?'Ce nom est déjà pris.':/NOM_INVALIDE/.test(r.error.message)?'Nom invalide.':'Enregistrement impossible : '+r.error.message;return}
+    prof.username=v;unames[me.id]=v;e.style.color='var(--ok)';e.textContent='Nom d’utilisateur enregistré : @'+v;};
 }
 function openChangePin(){
   sheet2('<h2>Changer mon code PIN</h2><label for="po">Ancien code PIN</label><input id="po" type="password" autocomplete="current-password" maxlength="32"><label for="pn">Nouveau code PIN (8 à 32 caractères)</label><input id="pn" type="password" autocomplete="new-password" maxlength="32"><label for="pc">Confirmer le nouveau code</label><input id="pc" type="password" autocomplete="new-password" maxlength="32"><div class="err" id="pe"></div><div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="pok">Enregistrer</button></div>');closeBtn();
@@ -1997,7 +1857,7 @@ const expired=()=>Date.now()-klast()>=IDLE_MS;
 async function ksave(){try{localStorage.setItem('klast',Date.now());await kdb('readwrite',s=>s.put({key:vaultKey,u:me.id},'v'))}catch(e){}}
 function kclear(){try{localStorage.removeItem('klast');sessionStorage.removeItem('kpin')}catch(e){}kdb('readwrite',s=>s.delete('v')).catch(()=>{})}
 async function kget(uid){if(!expired()){try{const o=await kdb('readonly',s=>s.get('v'));if(o&&o.u===uid)return o.key}catch(e){}}kclear();return null}
-function lockNow(){kclear();try{if(!$('rl').hidden)closeReels()}catch(e){}if(me&&vaultKey)showLock(false,'unlock',me)}
+function lockNow(){kclear();if(me&&vaultKey)showLock(false,'unlock',me)}
 function idleCheck(){if(!me||!vaultKey||!$('lock').hidden)return false;if(klast()&&expired()){lockNow();return true}return false}
 function kpinTouch(){if(!me||!vaultKey||!$('lock').hidden||idleCheck())return;if(klast())try{localStorage.setItem('klast',Date.now())}catch(e){}}
 let lastAct=0;
@@ -2095,7 +1955,7 @@ addEventListener('online',()=>{if(me&&vaultKey)refresh()});
 // Actualisation automatique, sans se déconnecter
 let pulling=false;
 async function pull(){
-  if(pulling||ov||ov2||!$('rl').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||!me||!vaultKey||!navigator.onLine||document.hidden||!$('lock').hidden)return;
+  if(pulling||ov||ov2||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||!me||!vaultKey||!navigator.onLine||document.hidden||!$('lock').hidden)return;
   pulling=true;
   const y=scrollY;silent=true;
   try{await refresh();if(view==='market')await loadMarket();if(view==='ref')await loadRef()}catch(e){}
@@ -2135,7 +1995,7 @@ document.body.appendChild($('priv'));
 // ===== Page visiteur (navigateur seulement, jamais dans l'APK) =====
 (()=>{
   const q=new URLSearchParams(location.search);
-  if(window.Capacitor?.isNativePlatform?.()||matchMedia('(display-mode: standalone)').matches||['v','b','reel','ref'].some(k=>q.has(k))||sessionStorage.getItem('land'))return;
+  if(window.Capacitor?.isNativePlatform?.()||matchMedia('(display-mode: standalone)').matches||['v','b','ref'].some(k=>q.has(k))||sessionStorage.getItem('land'))return;
   const el=document.getElementById('land');if(!el)return;
   el.hidden=false;
   const YT='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="9" width="44" height="30" rx="9" fill="#FF0000"/><path d="M20 17v14l12-7z" fill="#fff"/></svg>';
@@ -2144,7 +2004,7 @@ document.body.appendChild($('priv'));
   const dr=$('ldr'),sc=t=>{dr.hidden=true;if(t==='top')el.scrollTo({top:0,behavior:'smooth'});else $(t).scrollIntoView({behavior:'smooth'})};
   $('lmenu').onclick=()=>{dr.hidden=false};$('ldx').onclick=()=>{dr.hidden=true};dr.querySelector('.dbg').onclick=()=>{dr.hidden=true};
   dr.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>sc(b.dataset.s));
-  dr.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{dr.hidden=true;sessionStorage.setItem('land','1');el.hidden=true;try{if(me&&vaultKey){if(b.dataset.v==='reels')openReels();else setView(b.dataset.v)}}catch(e){}});
+  dr.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{dr.hidden=true;sessionStorage.setItem('land','1');el.hidden=true;try{if(me&&vaultKey)setView(b.dataset.v)}catch(e){}});
   dr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='priv'){$('priv').style.zIndex=40;$('priv').hidden=false;$('priv').scrollTop=0}else if(a==='wa')window.open('https://wa.me/'+WA_NUM,'_blank');else{dr.hidden=true;sessionStorage.setItem('land','1');el.hidden=true}});
   $('ltel').innerHTML='Aide : <a href="https://wa.me/'+WA_NUM+'" target="_blank" rel="noopener">WhatsApp '+HELP_PHONE+'</a>';
   $('lan').textContent=new Date().getFullYear();
