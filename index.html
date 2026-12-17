@@ -1712,9 +1712,10 @@ function renderRef(m){
 
 // ===== Paramètres et administration =====
 $('set').onclick=()=>{
-  sheet2('<h2>Paramètres</h2><label for="st">Thème</label><select id="st"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><label for="sn">Nom de ma boutique (sur les reçus)</label><input id="sn" maxlength="40" autocomplete="off" placeholder="Ma boutique"><div class="h3">Compte</div><button class="btn sec" id="mprof" type="button">Mon profil</button>'+(premium?'<div class="sub" style="display:flex;align-items:center;gap:8px;margin:10px 2px"><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#16a34a;color:#fff;font-size:13px">✓</span><b>'+esc(planTxt())+'</b></div>':'')+'<button class="btn sec" id="spriv" type="button" style="margin-top:8px">Politique de confidentialité</button>'+socialHtml()+'<div class="err" id="se"></div>'+(prof.est_admin?'<div class="row" style="margin-top:0"><button class="btn gh" id="adm">'+ic('key')+'Administration</button></div>':'')+'<div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>');closeBtn();
+  sheet2('<h2>Paramètres</h2><label for="st">Thème</label><select id="st"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><label for="sn">Nom de ma boutique (sur les reçus)</label><input id="sn" maxlength="40" autocomplete="off" placeholder="Ma boutique"><div class="h3">Compte</div><button class="btn sec" id="mprof" type="button">Mon profil</button>'+(premium?'<div class="sub" style="display:flex;align-items:center;gap:8px;margin:10px 2px"><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#16a34a;color:#fff;font-size:13px">✓</span><b>'+esc(planTxt())+'</b></div>':'')+'<button class="btn sec" id="spriv" type="button" style="margin-top:8px">Politique de confidentialité</button>'+socialHtml()+'<div class="sub" id="appver" style="text-align:center;margin:14px 0 4px">Version …</div>'+'<div class="err" id="se"></div>'+(prof.est_admin?'<div class="row" style="margin-top:0"><button class="btn gh" id="adm">'+ic('key')+'Administration</button></div>':'')+'<div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>');closeBtn();
   $('st').value=prefs.theme;$('sn').value=prefs.shop||'';
   $('spriv').onclick=()=>{$('priv').style.zIndex=40;$('priv').hidden=false;$('priv').scrollTop=0};
+  (async()=>{let v='site web',C=window.Capacitor;try{if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App){const i=await C.Plugins.App.getInfo();v=i.version+' (compilation '+i.build+')'}}catch(e){}const el=$('appver');if(el)el.textContent='Version : '+v})();
   const ad=$('adm');if(ad)ad.onclick=openAdmin;
   $('mprof').onclick=openProfile;
   $('ok').onclick=()=>{
@@ -1857,6 +1858,20 @@ const expired=()=>Date.now()-klast()>=IDLE_MS;
 async function ksave(){try{localStorage.setItem('klast',Date.now());await kdb('readwrite',s=>s.put({key:vaultKey,u:me.id},'v'))}catch(e){}}
 function kclear(){try{localStorage.removeItem('klast');sessionStorage.removeItem('kpin')}catch(e){}kdb('readwrite',s=>s.delete('v')).catch(()=>{})}
 async function kget(uid){if(!expired()){try{const o=await kdb('readonly',s=>s.get('v'));if(o&&o.u===uid)return o.key}catch(e){}}kclear();return null}
+// ===== Notifications en arrière-plan (APK Android, via Firebase) =====
+async function pushInit(){
+  const C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.PushNotifications;
+  if(!C||!C.isNativePlatform||!C.isNativePlatform()||!P||!me)return;
+  try{
+    let p=await P.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await P.requestPermissions();
+    if(p.receive!=='granted')return;
+    await P.removeAllListeners();
+    P.addListener('registration',async t=>{try{localStorage.setItem('pushtok',t.value);await sb.rpc('push_enregistrer',{p_token:t.value})}catch(e){}});
+    P.addListener('registrationError',e=>console.warn('Push',e));
+    P.addListener('pushNotificationActionPerformed',a=>{const d=(a.notification&&a.notification.data)||{};try{if(d.type==='message')openMsgs();else if(d.type==='commande'||d.type==='annonce')setView('market')}catch(e){}});
+    await P.register();
+  }catch(e){console.warn('Push',e)}
+}
 function lockNow(){kclear();if(me&&vaultKey)showLock(false,'unlock',me)}
 function idleCheck(){if(!me||!vaultKey||!$('lock').hidden)return false;if(klast()&&expired()){lockNow();return true}return false}
 function kpinTouch(){if(!me||!vaultKey||!$('lock').hidden||idleCheck())return;if(klast())try{localStorage.setItem('klast',Date.now())}catch(e){}}
@@ -1891,7 +1906,7 @@ async function activateUser(u,pin,online){
     await encryptVault(pin,{data,queue,premium,prof,shop,refd});
     localStorage.removeItem(K('cache'));localStorage.removeItem(K('queue'));localStorage.removeItem(K('prem'));
   }
-  tryOk();$('lock').hidden=true;await ksave();render();await refresh();
+  tryOk();$('lock').hidden=true;await ksave();pushInit();render();await refresh();
 }
 $('lgo').onclick=async()=>{
   const id=normId($('li').value),pin=$('lp').value;
@@ -1945,7 +1960,7 @@ $('ltg').onclick=()=>{
   if(lockMode==='unlock'){unlockUser=null;showLock(false,'account');return}
   showLock(!reg,'account');
 };
-$('out').onclick=async()=>{if(queue.length&&!navigator.onLine){alert('Des données ne sont pas encore synchronisées. Reconnectez-vous à internet avant de vous déconnecter.');return}if(confirm('Se déconnecter ?')){await sb.auth.signOut();try{localStorage.removeItem('lastUser');kclear();vstack=[]}catch(e){}me=null;vaultKey=null;unlockUser=null;queue=[];premium=false;prof={};data=[];shop={produits:[],ventes:[],depenses:[]};refd={code:'',rows:[]};view='debts';shopTab='home';shopErr=false;refErr=false;cur=null;render();close();close2();showLock(false,'account')}};
+$('out').onclick=async()=>{if(queue.length&&!navigator.onLine){alert('Des données ne sont pas encore synchronisées. Reconnectez-vous à internet avant de vous déconnecter.');return}if(confirm('Se déconnecter ?')){await sb.auth.signOut();try{localStorage.removeItem('lastUser');try{const t=localStorage.getItem('pushtok');if(t){sb.rpc('push_supprimer',{p_token:t});localStorage.removeItem('pushtok')}}catch(e){}kclear();vstack=[]}catch(e){}me=null;vaultKey=null;unlockUser=null;queue=[];premium=false;prof={};data=[];shop={produits:[],ventes:[],depenses:[]};refd={code:'',rows:[]};view='debts';shopTab='home';shopErr=false;refErr=false;cur=null;render();close();close2();showLock(false,'account')}};
 applyPrefs();
 (async()=>{if(VEND){showVendor(VEND);return}if(PUB_SLUG){showPublicShop(PUB_SLUG);return}let u=null;try{const {data:s}=await sb.auth.getSession();u=s.session&&s.session.user}catch(e){}
   if(!u){try{u=JSON.parse(localStorage.getItem('lastUser'))}catch(e){}}
