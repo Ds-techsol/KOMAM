@@ -1406,7 +1406,7 @@ function renderShop(m){
   const tb=$('shtop');if(tb)tb.onclick=()=>{shTop=!shTop;render()};
   m.querySelectorAll('.seg [data-t]').forEach(b=>b.onclick=()=>{if(shopTab===b.dataset.t)return;shq='';vstack.push([view,shopTab]);hpush();shopTab=b.dataset.t;render()});
   m.querySelectorAll('.seg [data-p]').forEach(b=>b.onclick=()=>{period=b.dataset.p;render()});
-  m.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProductForm(b.dataset.pid));
+  m.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>openProductMenu(b.dataset.pid));
   m.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const v=shop.ventes.find(x=>x.id===b.dataset.rc);if(v)showReceipt(receiptOf(v))});
   const s1=$('sh-sale');if(s1)s1.onclick=openSale;const s2=$('sh-exp');if(s2)s2.onclick=openExpense;
   m.querySelectorAll('[data-share]').forEach(b=>b.onclick=openShare);
@@ -1467,10 +1467,10 @@ function showReceipt(r){
     '<div class="row" style="flex-direction:column"><button class="btn wa" id="rcw">'+ic('chat')+'Envoyer le reçu (PDF)</button><button class="btn gh" id="c2">Terminer</button></div>');closeBtn();
   $('rcw').onclick=()=>sendReceipt(r);
 }
-function openSale(){
+function openSale(pre){
   const ps=shop.produits.filter(x=>x.stock>0);
   if(!ps.length){alert(shop.produits.length?'Tous vos produits sont en rupture. Ajoutez du stock.':'Ajoutez d’abord un produit.');return}
-  sheet2('<h2>Nouvelle vente</h2><div class="pick"><div id="spi"></div><div class="info"><select id="sp" aria-label="Produit">'+ps.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nom)+'</option>').join('')+'</select><div class="sub" id="sps" style="margin-top:4px"></div></div></div>'+
+  sheet2('<h2>Nouvelle vente</h2><input id="spq" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit" autocomplete="off" style="margin-bottom:8px"><div class="pick"><div id="spi"></div><div class="info"><select id="sp" aria-label="Produit">'+ps.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nom)+'</option>').join('')+'</select><div class="sub" id="sps" style="margin-top:4px"></div></div></div>'+
     '<label for="sq">Quantité</label><div class="stepper"><button type="button" id="qm" aria-label="Moins">−</button><input id="sq" type="number" inputmode="numeric" min="1" value="1"><button type="button" id="qp" aria-label="Plus">+</button></div>'+
     '<label for="spx">Prix unitaire (FCFA)</label><input id="spx" type="number" inputmode="numeric" min="1">'+
     '<label for="spd">Montant payé (FCFA)</label><input id="spd" type="number" inputmode="numeric" min="0">'+
@@ -1492,9 +1492,17 @@ function openSale(){
   $('qp').onclick=()=>{const x=pick();$('sq').value=Math.min(x?x.stock:999,qty()+1);upd()};
   $('sq').oninput=upd;$('spx').oninput=upd;$('spd').oninput=()=>{touched=true;upd()};
   onProd();
+  if(typeof pre==='string'&&ps.some(x=>x.id===pre)){$('sp').value=pre;onProd()}
+  $('spq').oninput=()=>{
+    const n=$('spq').value.trim().toLowerCase(),cur=$('sp').value,l=ps.filter(x=>!n||x.nom.toLowerCase().indexOf(n)>-1);
+    $('sp').innerHTML=l.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nom)+'</option>').join('');
+    if(!l.length){$('spi').innerHTML='';$('sps').textContent='Aucun produit trouvé';return}
+    if(l.some(x=>x.id===cur))$('sp').value=cur;
+    onProd();
+  };
   $('sok').onclick=async()=>{
     const x=pick(),q=qty(),p=px(),tot=q*p,pay=touched?(parseInt($('spd').value,10)||0):tot,reste=tot-pay,cl=$('scn').value.trim();
-    if(!x)return;
+    if(!x){$('serr').textContent='Choisissez un produit.';return}
     if(q<1){$('serr').textContent='Entrez une quantité d’au moins 1.';return}
     if(q>x.stock){$('serr').textContent='Stock insuffisant : il en reste '+x.stock+'.';return}
     if(p<1){$('serr').textContent='Entrez un prix supérieur à 0.';return}
@@ -1525,6 +1533,29 @@ function openExpense(){
   };
 }
 const readImage=async file=>(await toCanvas(file,200)).toDataURL('image/jpeg',.72);
+function openProductMenu(id){
+  const x=shop.produits.find(y=>y.id===id);if(!x)return;
+  sheet2('<div style="display:flex;gap:14px;align-items:center;margin-bottom:6px">'+pimg(x)+'<div><h2 style="margin:0">'+esc(x.nom)+'</h2><div class="sub">En stock : '+x.stock+' · vente '+fmt(x.prix)+(x.prix_achat?' · achat '+fmt(x.prix_achat):'')+'</div></div></div>'+
+    '<div class="row" style="flex-direction:column"><button class="btn" id="pmv" type="button">Vendre</button><button class="btn sec" id="pms" type="button">Ajouter du stock</button><button class="btn sec" id="pme" type="button">Modifier le produit</button><button class="btn gh" id="c2" type="button">Fermer</button></div>');closeBtn();
+  $('pmv').onclick=()=>{if(x.stock<1){alert('Ce produit est en rupture. Ajoutez du stock avant de vendre.');return}openSale(x.id)};
+  $('pms').onclick=()=>openAddStock(x.id);
+  $('pme').onclick=()=>openProductForm(x.id);
+}
+function openAddStock(id){
+  const x=shop.produits.find(y=>y.id===id);if(!x)return;
+  sheet2('<h2>Ajouter du stock</h2><p class="sub" style="margin:0">'+esc(x.nom)+' · en stock : '+x.stock+'</p><label for="as">Quantité à ajouter</label><div class="stepper"><button type="button" id="am" aria-label="Moins">−</button><input id="as" type="number" inputmode="numeric" min="1" value="1"><button type="button" id="ap" aria-label="Plus">+</button></div><div class="err" id="aerr"></div><div class="row"><button class="btn gh" id="c2">Annuler</button><button class="btn" id="aok">Ajouter</button></div>');closeBtn();
+  const n=()=>parseInt($('as').value,10)||0;
+  $('am').onclick=()=>{$('as').value=Math.max(1,n()-1)};$('ap').onclick=()=>{$('as').value=n()+1};
+  $('aok').onclick=async()=>{
+    const q=n();
+    if(q<1||q>100000){$('aerr').textContent='Entrez une quantité entre 1 et 100 000.';return}
+    if(!navigator.onLine){$('aerr').textContent='Il faut internet pour ajouter du stock.';return}
+    $('aok').disabled=true;const r=await sb.rpc('reapprovisionner',{p_produit:id,p_ajout:q});$('aok').disabled=false;
+    if(r.error){$('aerr').textContent=shopMsg(r.error);return}
+    close2();await loadShop();
+  };
+  setTimeout(()=>{try{$('as').select()}catch(e){}},60);
+}
 function openProductForm(id){
   const x=id?shop.produits.find(y=>y.id===id):null;
   if(id&&!x)return;
